@@ -74,6 +74,7 @@ public class S1LoadingOverlay {
             long until = System.currentTimeMillis() + 10 * 60_000L;
             while (!failed && System.currentTimeMillis() < until) {
                 try { Thread.sleep(1500); } catch (InterruptedException e) { return; }
+                checkMemory();
                 java.io.File[] fs = S1Paths.logs().listFiles((d, n) -> !n.startsWith("prev-") && (n.endsWith("_d3d11.log") || n.endsWith("_dxgi.log")));
                 if (fs == null) continue;
                 for (java.io.File f : fs) {
@@ -93,6 +94,30 @@ public class S1LoadingOverlay {
     }
 
     private volatile boolean deviceLost;
+    private boolean lowMemShown;
+    private long lastMemLog;
+
+    /** Android memory pressure (PSI) + MemAvailable: logged every 20 s, warns once when the phone starts thrashing. */
+    private void checkMemory() {
+        try {
+            String psi = com.winlator.core.FileUtils.readString(new java.io.File("/proc/pressure/memory"));
+            float full = 0;
+            for (String ln : psi.split("\n")) if (ln.startsWith("full")) {
+                int i = ln.indexOf("avg10=");
+                if (i >= 0) full = Float.parseFloat(ln.substring(i + 6).split(" ")[0]);
+            }
+            long availMb = 0;
+            for (String ln : com.winlator.core.FileUtils.readString(new java.io.File("/proc/meminfo")).split("\n"))
+                if (ln.startsWith("MemAvailable:")) availMb = Long.parseLong(ln.replaceAll("[^0-9]", "")) / 1024;
+            long now = System.currentTimeMillis();
+            if (now - lastMemLog > 20_000) { lastMemLog = now; S1Log.i(String.format(Locale.US, "Memory: available %d MB, pressure full %.1f%%", availMb, full)); }
+            if (!lowMemShown && (full > 10f || (availMb > 0 && availMb < 600))) {
+                lowMemShown = true;
+                S1Log.i("Low memory warning shown");
+                ui.post(() -> { if (!failed) { stage.setText(R.string.s1_load_low_memory); stage.setTextColor(0xFFE0B050); } });
+            }
+        } catch (Exception ignored) {}
+    }
 
     /** Every Wine/Box64 output line passes through here. */
     public void onLog(String line) {

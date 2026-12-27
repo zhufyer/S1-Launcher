@@ -101,7 +101,7 @@ public final class S1Setup {
         env.put("DXVK_STATE_CACHE", "1");
         env.put("DXVK_LOG_LEVEL", "warn");
         env.put("DXVK_LOG_PATH", "E:\\logs");
-        env.put("DXVK_CONFIG", "dxgi.maxFrameLatency=1;d3d11.samplerAnisotropy=0;d3d11.relaxedBarriers=True;dxvk.numCompilerThreads=3");
+        env.put("DXVK_CONFIG", "dxgi.maxFrameLatency=1;d3d11.samplerAnisotropy=0;d3d11.relaxedBarriers=True;dxvk.numCompilerThreads=2");
         if (!"en".equals(LangPack.active())) env.put("WINEDLLOVERRIDES", "winhttp=n,b");
         ct.setEnvVars(env.toString());
         ct.saveData();

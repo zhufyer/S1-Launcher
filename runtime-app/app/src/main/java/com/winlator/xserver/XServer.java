@@ -145,13 +145,33 @@ public class XServer {
         return null;
     }
 
-    public void injectPointerMove(int x, int y) {
+    public void injectPointerMove(int x, int y) { inputExecutor.execute(() -> injectPointerMoveNow(x, y)); }
+
+    private void injectPointerMoveNow(int x, int y) {
         try (XLock lock = lock(Lockable.WINDOW_MANAGER, Lockable.INPUT_DEVICE)) {
             pointer.setPosition(x, y);
         }
     }
 
+    // S1: input is injected on its own thread so a stalled game can never freeze the UI (ANR).
+    private final java.util.concurrent.ExecutorService inputExecutor = java.util.concurrent.Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(r, "S1-XInput"); t.setDaemon(true); return t; });
+    private int pendingDx, pendingDy;
+    private boolean deltaQueued;
+
     public void injectPointerMoveDelta(int dx, int dy) {
+        synchronized (inputExecutor) {
+            pendingDx += dx; pendingDy += dy;
+            if (deltaQueued) return;
+            deltaQueued = true;
+        }
+        inputExecutor.execute(() -> {
+            int x, y;
+            synchronized (inputExecutor) { x = pendingDx; y = pendingDy; pendingDx = pendingDy = 0; deltaQueued = false; }
+            if (x != 0 || y != 0) injectPointerMoveDeltaNow(x, y);
+        });
+    }
+
+    private void injectPointerMoveDeltaNow(int dx, int dy) {
         try (XLock lock = lock(Lockable.WINDOW_MANAGER, Lockable.INPUT_DEVICE)) {
             pointer.setPosition(pointer.getX() + dx, pointer.getY() + dy);
             if (cursorLocker == null) pointer.clampPosition();
@@ -161,7 +181,9 @@ public class XServer {
         }
     }
 
-    public void injectPointerButtonPress(Pointer.Button buttonCode) {
+    public void injectPointerButtonPress(Pointer.Button buttonCode) { inputExecutor.execute(() -> injectPointerButtonPressNow(buttonCode)); }
+
+    private void injectPointerButtonPressNow(Pointer.Button buttonCode) {
         try (XLock lock = lock(Lockable.WINDOW_MANAGER, Lockable.INPUT_DEVICE)) {
             pointer.setButton(buttonCode, true);
 
@@ -170,7 +192,9 @@ public class XServer {
         }
     }
 
-    public void injectPointerButtonRelease(Pointer.Button buttonCode) {
+    public void injectPointerButtonRelease(Pointer.Button buttonCode) { inputExecutor.execute(() -> injectPointerButtonReleaseNow(buttonCode)); }
+
+    private void injectPointerButtonReleaseNow(Pointer.Button buttonCode) {
         try (XLock lock = lock(Lockable.WINDOW_MANAGER, Lockable.INPUT_DEVICE)) {
             pointer.setButton(buttonCode, false);
 
@@ -183,13 +207,17 @@ public class XServer {
         injectKeyPress(xKeycode, 0);
     }
 
-    public void injectKeyPress(XKeycode xKeycode, int keysym) {
+    public void injectKeyPress(XKeycode xKeycode, int keysym) { inputExecutor.execute(() -> injectKeyPressNow(xKeycode, keysym)); }
+
+    private void injectKeyPressNow(XKeycode xKeycode, int keysym) {
         try (XLock lock = lock(Lockable.WINDOW_MANAGER, Lockable.INPUT_DEVICE)) {
             keyboard.setKeyPress(xKeycode.id, keysym);
         }
     }
 
-    public void injectKeyRelease(XKeycode xKeycode) {
+    public void injectKeyRelease(XKeycode xKeycode) { inputExecutor.execute(() -> injectKeyReleaseNow(xKeycode)); }
+
+    private void injectKeyReleaseNow(XKeycode xKeycode) {
         try (XLock lock = lock(Lockable.WINDOW_MANAGER, Lockable.INPUT_DEVICE)) {
             keyboard.setKeyRelease(xKeycode.id);
         }

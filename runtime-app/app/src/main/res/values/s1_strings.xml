@@ -106,4 +106,5 @@
     <string name="s1_set_recommended">Recommended for this phone</string>
     <string name="s1_set_recommended_sub">Balanced CPU, big cores, 30 FPS, PanVK on Mali</string>
     <string name="s1_set_recommended_done">Recommended settings applied</string>
+    <string name="s1_load_low_memory">Phone is low on memory. Close other apps and turn on Memory extension in phone settings.</string>
 </resources>
