@@ -75,6 +75,15 @@ public final class S1Dialogs {
         return d;
     }
 
+    /** Menu with an icon per row (in-game pause menu). */
+    public static Dialog menu(Activity a, CharSequence title, CharSequence[] items, int[] icons, OnPick pick) {
+        Dialog d = choose(a, title, items, -1, pick);
+        LinearLayout body = d.findViewById(R.id.S1DlgBody);
+        for (int i = 0; i < body.getChildCount() && i < icons.length; i++)
+            ((TextView) body.getChildAt(i)).setCompoundDrawablesRelativeWithIntrinsicBounds(icons[i], 0, 0, 0);
+        return d;
+    }
+
     public static Dialog choose(Activity a, CharSequence title, CharSequence[] items, int selected, OnPick pick) {
         Dialog d = base(a, title);
         LinearLayout body = d.findViewById(R.id.S1DlgBody);

@@ -275,7 +275,7 @@ public class ForegroundService extends Service {
         boolean containerActive = sessionActive.get();
 
         // Determine target activity: Game screen if active, else Main menu
-        Class<?> targetActivity = containerActive ? XServerDisplayActivity.class : MainActivity.class;
+        Class<?> targetActivity = containerActive ? XServerDisplayActivity.class : com.winlator.s1.S1HomeActivity.class;
 
         Notification n = notificationUtils.createForegroundNotification(
                 getNotificationContent(),

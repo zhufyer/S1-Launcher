@@ -47,16 +47,15 @@
     <string name="s1_sec_app">لانچر</string>
     <string name="s1_set_game_lang">زبان بازی</string>
     <string name="s1_set_res">رزولوشن</string>
-    <string name="s1_set_driver">درایور Vulkan</string>
+    <string name="s1_set_driver">درایور گرافیک</string>
     <string name="s1_set_add_driver">افزودن درایور (.zip)</string>
-    <string name="s1_set_box64">پیش‌تنظیم Box64</string>
+    <string name="s1_set_box64">حالت پردازنده</string>
     <string name="s1_set_fps">محدودیت FPS</string>
     <string name="s1_set_bigcores">فقط هسته‌های قوی</string>
-    <string name="s1_set_hud">نمایش کارایی</string>
+    <string name="s1_set_hud">نمایش FPS</string>
     <string name="s1_set_steam_first">اجرای Steam قبل از بازی</string>
     <string name="s1_set_install_steam">نصب Steam در کانتینر</string>
     <string name="s1_set_ui_lang">زبان لانچر</string>
-    <string name="s1_set_advanced">پیشرفته (Winlator)</string>
     <string name="s1_set_profile">پروفایل گوشی</string>
     <string name="s1_set_reset">بازگشت به تنظیمات گوشی</string>
     <string name="s1_on">روشن</string>
@@ -93,4 +92,13 @@
     <string name="s1_load_failed">بازی هنگام اجرا متوقف شد</string>
     <string name="s1_load_gfx_failed">درایور گرافیک پشتیبانی نمی‌شود — درایور Vulkan را روی خودکار (Vortek) بگذارید</string>
     <string name="s1_driver_fallback">%1$s سازگار نیست، استفاده از %2$s</string>
+    <string name="s1_set_compat">سازگاری گرافیک</string>
+    <string name="s1_set_compat_auto">تنظیم خودکار بعد از خطای GPU</string>
+    <string name="s1_set_licenses">مجوزهای متن‌باز</string>
+    <string name="s1_licenses_text">این لانچر بر پایهٔ نرم‌افزارهای متن‌باز ساخته شده است:\n• Winlator 11.3 (brunodev85) – LGPL-2.1\n• Wine – LGPL-2.1\n• Box64 – MIT\n• DXVK – zlib\n• Mesa (Turnip، Zink، Vortek) – MIT\n• سایر کتابخانه‌های rootfs – مجوزهای خودشان\nسورس اجزای تغییر یافته: github.com/zhufyer/S1-Launcher (خصوصی).\nSchedule I © TVGS. نیاز به نسخهٔ Steam خودتان دارد.</string>
+    <string-array name="s1_compat_levels"><item>استاندارد</item><item>سازگاری</item><item>ایمن (رزولوشن پایین‌تر)</item></string-array>
+    <string name="s1_menu_resume">ادامه</string>
+    <string name="s1_menu_keyboard">کیبورد</string>
+    <string name="s1_menu_exit">خروج از بازی</string>
+    <string name="s1_menu_exit_q">پیشرفت ذخیره‌نشده از بین می‌رود. به لانچر برگردیم؟</string>
 </resources>

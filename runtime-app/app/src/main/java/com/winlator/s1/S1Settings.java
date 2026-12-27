@@ -29,6 +29,9 @@ public final class S1Settings {
     public boolean driverBad(String d) { return d.startsWith("custom:") && p.getBoolean("bad:" + d, false); }
     public void markDriverBad(String d) { if (d.startsWith("custom:")) p.edit().putBoolean("bad:" + d, true).commit(); }
     public void setDriver(String d)     { p.edit().putString("driver", d).remove("bad:" + d).commit(); }
+    /** 0 = standard (DXVK 2.4.1), 1 = compatibility (DXVK 1.10.3 + tighter GPU memory), 2 = safe (also 960x540). */
+    public int compat()           { return p.getInt("compat", 0); }
+    public boolean compatAuto()   { return p.getBoolean("compat_auto", true); }
     public boolean hud()          { return p.getBoolean("hud", false); }
     public boolean steamFirst()   { return p.getBoolean("steam_first", true); }
     public String fpsLimit()      { return p.getString("fps", "60"); }

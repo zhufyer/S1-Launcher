@@ -59,7 +59,7 @@ public class NotificationUtils {
      * Sends or updates a notification with all parameters.
      */
     public void notify(int id, String content, String title, Class<?> serviceClass, String exitAction) {
-        Notification notification = createForegroundNotification(content, title, serviceClass, exitAction, MainActivity.class);
+        Notification notification = createForegroundNotification(content, title, serviceClass, exitAction, com.winlator.s1.S1HomeActivity.class);
         notificationManager.notify(id, notification);
     }
 
@@ -115,14 +115,14 @@ public class NotificationUtils {
      * Overload of createForegroundNotification() with default target activity.
      */
     public Notification createForegroundNotification(String content, String title, Class<?> serviceClass, String exitAction) {
-        return createForegroundNotification(content, title, serviceClass, exitAction, MainActivity.class);
+        return createForegroundNotification(content, title, serviceClass, exitAction, com.winlator.s1.S1HomeActivity.class);
     }
 
     /**
      * Overload of createForegroundNotification() with default title and target activity.
      */
     public Notification createForegroundNotification(String content, String title) {
-        return createForegroundNotification(content, title, null, null, MainActivity.class);
+        return createForegroundNotification(content, title, null, null, com.winlator.s1.S1HomeActivity.class);
     }
 
     /**

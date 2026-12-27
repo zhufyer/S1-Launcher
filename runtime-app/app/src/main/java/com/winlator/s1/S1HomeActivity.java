@@ -24,7 +24,6 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
-import com.winlator.MainActivity;
 import com.winlator.R;
 import com.winlator.container.Container;
 import com.winlator.core.AppUtils;
@@ -329,6 +328,10 @@ public class S1HomeActivity extends AppCompatActivity {
         row(getString(R.string.s1_set_fps), fi >= 0 ? fpsNames[fi] : settings.fpsLimit(), v -> pick(getString(R.string.s1_set_fps), fpsNames, fi,
             i -> settings.put("fps", S1Settings.FPS_LIMITS[i])));
         row(getString(R.string.s1_set_bigcores), onOff(settings.bigCoresOnly()) + " · cpu " + dev.bigCores, v -> { settings.put("big_cores", !settings.bigCoresOnly()); openSettings(); });
+        String[] compatNames = getResources().getStringArray(R.array.s1_compat_levels);
+        row(getString(R.string.s1_set_compat), compatNames[settings.compat()], v -> pick(getString(R.string.s1_set_compat), compatNames, settings.compat(),
+            i -> settings.put("compat", i)));
+        row(getString(R.string.s1_set_compat_auto), onOff(settings.compatAuto()), v -> { settings.put("compat_auto", !settings.compatAuto()); openSettings(); });
         row(getString(R.string.s1_set_hud), onOff(settings.hud()), v -> { settings.put("hud", !settings.hud()); openSettings(); });
 
         section(getString(R.string.s1_sec_steam));
@@ -341,12 +344,12 @@ public class S1HomeActivity extends AppCompatActivity {
             dev.summary() + "\nSoC: " + dev.socModel + "\nGPU: " + dev.gpuName + "\nBig cores: " + dev.bigCores
                 + "\nDriver: " + dev.vulkanDriver + " · " + dev.screenSize + " · Box64 " + dev.box64Preset));
         row(getString(R.string.s1_set_reset), null, v -> {
-            for (String k : new String[]{"res", "box64", "driver", "fps", "hud", "big_cores", "steam_first"}) getSharedPreferences("s1", MODE_PRIVATE).edit().remove(k).commit();
+            for (String k : new String[]{"res", "box64", "driver", "fps", "hud", "big_cores", "steam_first", "compat", "compat_auto"}) getSharedPreferences("s1", MODE_PRIVATE).edit().remove(k).commit();
             S1Dialogs.message(this, getString(R.string.s1_settings), getString(R.string.s1_reset_done));
             openSettings();
         });
         row(getString(R.string.s1_share_logs), null, v -> S1Report.share(this));
-        row(getString(R.string.s1_set_advanced), null, v -> startActivity(new Intent(this, MainActivity.class)));
+        row(getString(R.string.s1_set_licenses), null, v -> S1Dialogs.message(this, getString(R.string.s1_set_licenses), getString(R.string.s1_licenses_text)));
         settingsOverlay.setVisibility(View.VISIBLE);
         refresh();
     }

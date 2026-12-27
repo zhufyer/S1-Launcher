@@ -362,9 +362,21 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
         super.onDestroy();
     }
 
+    private void showS1Menu() {
+        String[] items = {getString(R.string.s1_menu_resume), getString(R.string.s1_menu_keyboard), getString(R.string.s1_share_logs), getString(R.string.s1_menu_exit)};
+        int[] icons = {R.drawable.s1_ic_play_light, R.drawable.s1_ic_keyboard, R.drawable.s1_ic_share, R.drawable.s1_ic_close};
+        com.winlator.s1.S1Dialogs.menu(this, "Schedule I", items, icons, i -> {
+            if (i == 1) AppUtils.showKeyboard(this);
+            else if (i == 2) com.winlator.s1.S1Report.share(this);
+            else if (i == 3) com.winlator.s1.S1Dialogs.confirm(this, getString(R.string.s1_menu_exit), getString(R.string.s1_menu_exit_q),
+                getString(R.string.s1_menu_exit), this::exit);
+        });
+    }
+
     @Override
     public void onBackPressed() {
         if (s1Overlay != null && s1Overlay.isShowing()) return;
+        if (s1Overlay != null) { showS1Menu(); return; }
         if (environment != null) {
             if (!drawerLayout.isDrawerOpen(GravityCompat.START)) {
                 drawerLayout.openDrawer(GravityCompat.START);

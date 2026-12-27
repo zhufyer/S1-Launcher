@@ -29,6 +29,7 @@ public final class S1Setup {
 
     public static void ensure(Context c, Callback<Container> done) {
         Container existing = find(c);
+        checkLastRun(c);
         if (existing != null) { configure(c, existing); done.call(existing); return; }
         try {
             JSONObject data = new JSONObject();
@@ -67,10 +68,19 @@ public final class S1Setup {
         String vk, cfg = "";
         if (drv.startsWith("custom:")) { vk = "custom"; cfg = "name=" + drv.substring(7) + "|"; }
         else vk = drv;
-        ct.setScreenSize(s.resolution());
+        int compat = s.compat();
+        String res = compat >= 2 && s.resolution().equals(dev.screenSize) ? "960x540" : s.resolution();
+        if (vk.equals("vortek")) {
+            // Mali/Vortek: cap GPU memory the game sees, bigger BCn image cache, async pipelines
+            cfg = "vkMaxVersion=1.3,maxDeviceMemory=" + (compat >= 1 ? "2048" : "4096")
+                + ",imageCacheSize=" + (compat >= 1 ? "256" : "512")
+                + ",resourceMemoryType=0,asyncPipelineCreation=1,exposedDeviceExtensions=all|";
+        }
+        ct.setScreenSize(res);
         ct.setGraphicsDriver(vk + ",gladio");
         ct.setGraphicsDriverConfig(cfg);
         ct.setDXWrapper("dxvk");
+        ct.setDXWrapperConfig("version=" + (compat >= 1 ? "1.10.3" : "2.4.1") + ",framerate=0");
         ct.setBox64Preset(s.box64());
         ct.setDrives(drives());
         if (s.bigCoresOnly()) { ct.setCPUList(dev.bigCores); ct.setCPUListWoW64(dev.bigCores); }
@@ -83,19 +93,34 @@ public final class S1Setup {
         env.put("DXVK_STATE_CACHE", "1");
         env.put("DXVK_LOG_LEVEL", "warn");
         env.put("DXVK_LOG_PATH", "E:\\logs");
-        if (dev.gpu == DeviceProfile.Gpu.MALI) {
-            // Mali via Vortek: keep DXVK conservative, avoid features Mali drivers emulate slowly
-            env.put("DXVK_CONFIG", "dxgi.maxFrameLatency=1;d3d11.relaxedBarriers=True");
-        } else {
-            env.put("DXVK_CONFIG", "dxgi.maxFrameLatency=1");
-        }
+        env.put("DXVK_CONFIG", "dxgi.maxFrameLatency=1");
         if (!"en".equals(LangPack.active())) env.put("WINEDLLOVERRIDES", "winhttp=n,b");
         ct.setEnvVars(env.toString());
         ct.saveData();
 
         try { linkSaves(ct); } catch (Exception e) { S1Log.e("Saves link", e); }
         writeShortcut(ct, s);
-        S1Log.i("Configured: " + dev.summary() + " driver=" + drv + " res=" + s.resolution() + " box64=" + s.box64() + " cpus=" + ct.getCPUList());
+        S1Log.i("Configured: " + dev.summary() + " driver=" + drv + " compat=" + compat + " dxvk=" + (compat >= 1 ? "1.10.3" : "2.4.1") + " vk=" + cfg + " res=" + res + " box64=" + s.box64() + " cpus=" + ct.getCPUList());
+    }
+
+    /** Before each start: if the previous DXVK log shows a lost GPU device, step up the compatibility level once. */
+    public static void checkLastRun(Context c) {
+        S1Settings s = new S1Settings(c);
+        File[] logs = S1Paths.logs().listFiles((d, n) -> n.endsWith("_d3d11.log") || n.endsWith("_dxgi.log"));
+        boolean lost = false;
+        if (logs != null) for (File f : logs) {
+            try { if (FileUtils.readString(f).contains("VK_ERROR_DEVICE_LOST")) lost = true; } catch (Exception ignored) {}
+            File old = new File(S1Paths.logs(), "prev-" + f.getName());
+            old.delete();
+            f.renameTo(old);
+        }
+        if (lost) {
+            S1Log.i("Previous run: VK_ERROR_DEVICE_LOST");
+            if (s.compatAuto() && s.compat() < 2) {
+                s.put("compat", s.compat() + 1);
+                S1Log.i("Compatibility level raised to " + s.compat());
+            }
+        }
     }
 
     /** <prefix>/users/xuser/AppData/LocalLow/TVGS/Schedule I -> /storage/emulated/0/game/schedule_I/Saves */
