@@ -105,7 +105,9 @@ public class S1HomeActivity extends AppCompatActivity {
         AppUtils.hideSystemUI(this);
         if (!hasStorage()) askStorage();
         else {
+            File exit = S1Report.collectExitReasons(this);
             File crash = S1Report.pendingCrash(this);
+            if (crash == null) crash = exit;
             if (crash != null) S1Dialogs.confirm(this, getString(R.string.s1_crash_title), getString(R.string.s1_crash_msg, crash.getName()),
                 getString(R.string.s1_share_logs), () -> S1Report.share(this));
         }

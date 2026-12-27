@@ -76,6 +76,55 @@ public final class S1Report {
         });
     }
 
+    /** Android 11+: records why earlier processes of the app ended (native crashes of the renderer, low memory kills…). */
+    public static File collectExitReasons(Context c) {
+        if (android.os.Build.VERSION.SDK_INT < 30) return null;
+        File newest = null;
+        try {
+            android.app.ActivityManager am = (android.app.ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE);
+            android.content.SharedPreferences sp = c.getSharedPreferences("s1", Context.MODE_PRIVATE);
+            long last = sp.getLong("last_exit_ts", 0), max = last;
+            java.util.List<android.app.ApplicationExitInfo> list = am.getHistoricalProcessExitReasons(c.getPackageName(), 0, 10);
+            for (android.app.ApplicationExitInfo e : list) {
+                if (e.getTimestamp() <= last) continue;
+                max = Math.max(max, e.getTimestamp());
+                int r = e.getReason();
+                boolean interesting = r == android.app.ApplicationExitInfo.REASON_CRASH_NATIVE || r == android.app.ApplicationExitInfo.REASON_CRASH
+                    || r == android.app.ApplicationExitInfo.REASON_LOW_MEMORY || r == android.app.ApplicationExitInfo.REASON_ANR
+                    || r == android.app.ApplicationExitInfo.REASON_SIGNALED || r == android.app.ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE
+                    || r == android.app.ApplicationExitInfo.REASON_INITIALIZATION_FAILURE || r == android.app.ApplicationExitInfo.REASON_DEPENDENCY_DIED;
+                if (!interesting) continue;
+                String stamp = new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(new Date(e.getTimestamp()));
+                File f = new File(S1Paths.logs(), "exit-" + stamp + ".txt");
+                try (FileWriter w = new FileWriter(f)) {
+                    w.write("Process exit " + stamp + "\nreason=" + reasonName(r) + " (" + r + ") status=" + e.getStatus()
+                        + "\nprocess=" + e.getProcessName() + " importance=" + e.getImportance()
+                        + "\npss=" + e.getPss() + " KB rss=" + e.getRss() + " KB\ndescription=" + e.getDescription() + "\n\n" + deviceInfo(c));
+                }
+                try (java.io.InputStream in = e.getTraceInputStream()) {
+                    if (in != null) {
+                        File t = new File(S1Paths.logs(), "exit-" + stamp + (r == android.app.ApplicationExitInfo.REASON_CRASH_NATIVE ? "-tombstone.pb" : "-trace.txt"));
+                        try (FileOutputStream out = new FileOutputStream(t)) { byte[] b = new byte[1 << 16]; int n; while ((n = in.read(b)) > 0) out.write(b, 0, n); }
+                    }
+                } catch (Exception ignored) {}
+                S1Log.i("Recorded process exit: " + reasonName(r) + " " + e.getDescription());
+                newest = f;
+            }
+            sp.edit().putLong("last_exit_ts", max).apply();
+        } catch (Exception ex) { S1Log.e("exit reasons", ex); }
+        return newest;
+    }
+
+    private static String reasonName(int r) {
+        switch (r) {
+            case 1: return "EXIT_SELF"; case 2: return "SIGNALED"; case 3: return "LOW_MEMORY"; case 4: return "CRASH";
+            case 5: return "CRASH_NATIVE"; case 6: return "ANR"; case 7: return "INITIALIZATION_FAILURE"; case 8: return "PERMISSION_CHANGE";
+            case 9: return "EXCESSIVE_RESOURCE_USAGE"; case 10: return "USER_REQUESTED"; case 11: return "USER_STOPPED"; case 12: return "DEPENDENCY_DIED";
+            case 13: return "OTHER"; case 14: return "FREEZER"; case 15: return "PACKAGE_STATE_CHANGE"; case 16: return "PACKAGE_UPDATED";
+            default: return "UNKNOWN";
+        }
+    }
+
     public static File pendingCrash(Context c) {
         String n = c.getSharedPreferences("s1", Context.MODE_PRIVATE).getString("pending_crash", null);
         if (n == null) return null;
