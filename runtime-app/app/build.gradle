@@ -8,8 +8,8 @@ android {
         applicationId 'ir.zhufan.s1'
         minSdkVersion 26
         targetSdkVersion 28
-        versionCode 1100
-        versionName "s1-0.4.0 (winlator 11.3)"
+        versionCode 1102
+        versionName "s1-0.4.2 (winlator 11.3)"
     }
 
     signingConfigs {
