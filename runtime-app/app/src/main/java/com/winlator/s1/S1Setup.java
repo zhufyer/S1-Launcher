@@ -65,7 +65,7 @@ public final class S1Setup {
         DeviceProfile dev = DeviceProfile.get(c);
         String drv = s.resolvedDriver();
         String vk, cfg = "";
-        if (drv.startsWith("custom:")) { vk = "custom"; cfg = "name=" + drv.substring(7); }
+        if (drv.startsWith("custom:")) { vk = "custom"; cfg = "name=" + drv.substring(7) + "|"; }
         else vk = drv;
         ct.setScreenSize(s.resolution());
         ct.setGraphicsDriver(vk + ",gladio");
@@ -134,10 +134,10 @@ public final class S1Setup {
                 + "cd /d D:\\\r\n"
                 + "start \"\" /wait \"D:\\" + GameVerifier.EXE + "\" " + args + "\r\n";
             FileUtils.writeString(new File(S1Paths.root(), "s1_start.bat"), bat);
-            target = StringUtils.escapeDOSPath("E:\\s1_start.bat");
+            target = desktopPath("E:\\s1_start.bat");
             args = "";
         } else {
-            target = StringUtils.escapeDOSPath(WINE_DIR + GameVerifier.EXE);
+            target = desktopPath(WINE_DIR + GameVerifier.EXE);
         }
         File f = shortcutFile(ct);
         f.getParentFile().mkdirs();
@@ -152,6 +152,12 @@ public final class S1Setup {
             + (args.isEmpty() ? "" : "execArgs=" + args + "\n")
             + "screenSize=" + s.resolution() + "\n";
         FileUtils.writeString(f, content);
+    }
+
+    /** Path as winemenubuilder writes it in .desktop Exec (separator = 4 backslashes, space = "\\ "),
+     *  so Shortcut/StringUtils.unescapeDOSPath gives back the exact DOS path. */
+    static String desktopPath(String dos) {
+        return dos.replace("\\", "\\\\\\\\").replace(" ", "\\ ");
     }
 
     public static Intent playIntent(Context c, Container ct) {
