@@ -30,5 +30,6 @@ RootFSInstaller (install from any activity), app/build.gradle (no NDK build; pre
 1. `./fetch-upstream-binaries.sh` (assets + jniLibs from Winlator 11.3 release)
 2. `./gradlew assembleDebug` (on arm64 hosts add `android.aapt2FromMavenOverride=<arm64 aapt2>`)
 
-Package id stays `com.winlator` because the upstream rootfs and native libraries hard-code
-`/data/data/com.winlator`. Uninstall the official Winlator first if it is installed.
+Package id is `ir.zhufan.s1` (same length as `com.winlator`): `tools-repackage.py` rewrites the
+hard-coded `/data/data/com.winlator` paths inside the rootfs/driver archives and native libs, so it
+installs side by side with Winlator. Release signing: env S1_KEYSTORE / S1_KEYSTORE_PASS (keystore kept out of the repo).

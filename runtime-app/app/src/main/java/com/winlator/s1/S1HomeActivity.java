@@ -54,7 +54,8 @@ public class S1HomeActivity extends AppCompatActivity {
     private DeviceProfile dev;
     private Button play;
     private TextView playHint, device;
-    private LinearLayout status, settingsList;
+    private LinearLayout status, status2, settingsList;
+    private TextView msg;
     private View settingsOverlay;
     private ProgressBar progress;
     private volatile boolean busy;
@@ -80,6 +81,8 @@ public class S1HomeActivity extends AppCompatActivity {
         playHint = findViewById(R.id.S1PlayHint);
         device = findViewById(R.id.S1Device);
         status = findViewById(R.id.S1Status);
+        status2 = findViewById(R.id.S1Status2);
+        msg = findViewById(R.id.S1Msg);
         settingsList = findViewById(R.id.S1SettingsList);
         settingsOverlay = findViewById(R.id.S1SettingsOverlay);
         progress = findViewById(R.id.S1Progress);
@@ -102,6 +105,11 @@ public class S1HomeActivity extends AppCompatActivity {
         });
         AppUtils.hideSystemUI(this);
         if (!hasStorage()) askStorage();
+        else {
+            File crash = S1Report.pendingCrash(this);
+            if (crash != null) S1Dialogs.confirm(this, getString(R.string.s1_crash_title), getString(R.string.s1_crash_msg, crash.getName()),
+                getString(R.string.s1_share_logs), () -> S1Report.share(this));
+        }
     }
 
     @Override protected void onResume() {
@@ -131,46 +139,37 @@ public class S1HomeActivity extends AppCompatActivity {
     }
 
     // ---------------------------------------------------------------- status
-    private void statusRow(String label, String value, boolean good) {
-        LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setPadding(0, S1Dialogs.dp(this, 3), 0, S1Dialogs.dp(this, 3));
-        TextView dot = new TextView(this);
-        dot.setText("●");
-        dot.setTextSize(10);
-        dot.setTextColor(Color.parseColor(good ? "#93C47D" : "#E0B050"));
-        dot.setPadding(0, 0, S1Dialogs.dp(this, 8), 0);
-        TextView l = new TextView(this);
-        l.setText(label);
-        l.setTextColor(Color.parseColor("#AAE8E4C9"));
-        l.setTextSize(12);
-        l.setMinWidth(S1Dialogs.dp(this, 96));
-        TextView v = new TextView(this);
-        v.setText(value);
-        v.setTextColor(Color.parseColor("#F1EDD2"));
-        v.setTextSize(12);
-        row.addView(dot); row.addView(l); row.addView(v);
-        status.addView(row);
+    private int pillCount;
+
+    private void pill(String label, String value, boolean good) {
+        TextView t = new TextView(this);
+        t.setText((good ? "✓ " : "• ") + label + ": " + value);
+        t.setTextColor(Color.parseColor("#F1EDD2"));
+        t.setTextSize(11);
+        t.setSingleLine(true);
+        t.setBackgroundResource(good ? R.drawable.s1_pill_ok : R.drawable.s1_pill_warn);
+        t.setPadding(S1Dialogs.dp(this, 10), S1Dialogs.dp(this, 4), S1Dialogs.dp(this, 10), S1Dialogs.dp(this, 4));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.setMarginEnd(S1Dialogs.dp(this, 6));
+        t.setLayoutParams(lp);
+        (pillCount++ < 3 ? status : status2).addView(t);
     }
 
     private void refresh() {
         GameVerifier.Result r = GameVerifier.check(S1Paths.game());
-        device.setText(dev.summary());
-        status.removeAllViews();
-        statusRow(getString(R.string.s1_st_game), r.ok() ? getString(R.string.s1_game_ok) : !r.blocked.isEmpty() ? getString(R.string.s1_game_blocked) : getString(R.string.s1_game_missing), r.ok());
+        device.setText("SCHEDULE I  ·  " + dev.summary());
+        status.removeAllViews(); status2.removeAllViews(); pillCount = 0;
+        pill(getString(R.string.s1_st_game), r.ok() ? getString(R.string.s1_game_ok).replace(" ✓", "") : !r.blocked.isEmpty() ? getString(R.string.s1_game_blocked) : getString(R.string.s1_game_missing), r.ok());
         boolean rt = !RootFSInstaller.isInstallNeeded(this);
-        statusRow(getString(R.string.s1_st_runtime), rt ? getString(R.string.s1_runtime_ready) : getString(R.string.s1_runtime_first), rt);
-        statusRow(getString(R.string.s1_st_driver), driverLabel(settings.driver()), true);
+        pill(getString(R.string.s1_st_runtime), rt ? getString(R.string.s1_runtime_ready) : getString(R.string.s1_runtime_first), rt);
+        pill(getString(R.string.s1_st_driver), driverLabel(settings.driver()), true);
         File[] saves = S1Paths.saves().listFiles();
-        statusRow(getString(R.string.s1_st_saves), getString(R.string.s1_saves_n, saves == null ? 0 : saves.length), true);
-        statusRow(getString(R.string.s1_st_lang), "fa".equals(LangPack.active()) ? "فارسی" : "English", true);
-        if (lastMsg != null) {
-            TextView m = new TextView(this);
-            m.setText(lastMsg); m.setTextColor(Color.parseColor("#E0B050")); m.setTextSize(11);
-            m.setPadding(0, S1Dialogs.dp(this, 6), 0, 0);
-            status.addView(m);
-        }
+        pill(getString(R.string.s1_st_saves), String.valueOf(saves == null ? 0 : saves.length), true);
+        pill(getString(R.string.s1_st_lang), "fa".equals(LangPack.active()) ? "فارسی" : "English", true);
+        msg.setVisibility(lastMsg == null ? View.GONE : View.VISIBLE);
+        if (lastMsg != null) msg.setText(lastMsg);
         play.setEnabled(r.ok() && !busy);
+        play.setAlpha(r.ok() ? 1f : 0.6f);
         playHint.setText(r.ok() ? getString(R.string.s1_hint_ready, dev.profileName) : !r.blocked.isEmpty() ? getString(R.string.s1_hint_blocked) : getString(R.string.s1_hint_import));
     }
 
@@ -193,7 +192,8 @@ public class S1HomeActivity extends AppCompatActivity {
         playHint.setText(R.string.s1_preparing);
         Runnable next = () -> S1Setup.ensure(this, ct -> {
             setBusy(false);
-            if (ct == null) { lastMsg = "Container setup failed — see logs"; refresh(); return; }
+            if (ct == null) { lastMsg = getString(R.string.s1_setup_failed); refresh(); return; }
+            S1Report.writeLaunchInfo(this, ct);
             S1Log.i("PLAY container=" + ct.id);
             startActivity(S1Setup.playIntent(this, ct));
         });
@@ -337,6 +337,7 @@ public class S1HomeActivity extends AppCompatActivity {
             S1Dialogs.message(this, getString(R.string.s1_settings), getString(R.string.s1_reset_done));
             openSettings();
         });
+        row(getString(R.string.s1_share_logs), null, v -> S1Report.share(this));
         row(getString(R.string.s1_set_advanced), null, v -> startActivity(new Intent(this, MainActivity.class)));
         settingsOverlay.setVisibility(View.VISIBLE);
         refresh();
@@ -420,7 +421,10 @@ public class S1HomeActivity extends AppCompatActivity {
         Arrays.sort(fs, (a, c) -> Long.compare(c.lastModified(), a.lastModified()));
         String[] names = new String[Math.min(fs.length, 25)];
         for (int i = 0; i < names.length; i++) names[i] = fs[i].getName();
-        S1Dialogs.choose(this, S1Paths.logs().getPath(), names, -1, i -> showTail(fs[i]));
+        String[] withShare = new String[names.length + 1];
+        withShare[0] = "📤  " + getString(R.string.s1_share_logs);
+        System.arraycopy(names, 0, withShare, 1, names.length);
+        S1Dialogs.choose(this, S1Paths.logs().getPath(), withShare, -1, i -> { if (i == 0) S1Report.share(this); else showTail(fs[i - 1]); });
     }
 
     private void showTail(File f) {

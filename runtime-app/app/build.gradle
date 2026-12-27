@@ -5,14 +5,32 @@ android {
     compileSdk 35
 
     defaultConfig {
-        applicationId 'com.winlator'
+        applicationId 'ir.zhufan.s1'
         minSdkVersion 26
         targetSdkVersion 28
-        versionCode 34
-        versionName "11.3-s1-0.3.0"
+        versionCode 1100
+        versionName "s1-0.4.0 (winlator 11.3)"
+    }
+
+    signingConfigs {
+        release {
+            storeFile file(System.getenv("S1_KEYSTORE") ?: "../../keys/s1-release.jks")
+            storePassword System.getenv("S1_KEYSTORE_PASS") ?: ""
+            keyAlias "s1"
+            keyPassword System.getenv("S1_KEYSTORE_PASS") ?: ""
+            enableV1Signing true
+            enableV2Signing true
+            enableV3Signing true
+        }
     }
 
     buildTypes {
+        release {
+            minifyEnabled false
+            debuggable false
+            signingConfig signingConfigs.release
+            ndk { abiFilters 'arm64-v8a' }
+        }
         debug {
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'

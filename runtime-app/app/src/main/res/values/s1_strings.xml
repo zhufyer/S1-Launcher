@@ -78,4 +78,10 @@
     <string name="s1_preset_conservative">Conservative</string>
     <string name="s1_preset_intermediate">Balanced</string>
     <string name="s1_preset_performance">Performance</string>
+    <string name="s1_short_import">Import</string>
+    <string name="s1_short_logs">Logs</string>
+    <string name="s1_share_logs">Share logs (zip)</string>
+    <string name="s1_crash_title">The app closed unexpectedly</string>
+    <string name="s1_crash_msg">A crash report was saved (%1$s). Share the log bundle so the problem can be fixed.</string>
+    <string name="s1_setup_failed">Container setup failed — tap Logs › Share logs</string>
 </resources>

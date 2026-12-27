@@ -78,4 +78,10 @@
     <string name="s1_preset_conservative">محافظه‌کار</string>
     <string name="s1_preset_intermediate">متعادل</string>
     <string name="s1_preset_performance">کارایی</string>
+    <string name="s1_short_import">وارد کردن</string>
+    <string name="s1_short_logs">لاگ‌ها</string>
+    <string name="s1_share_logs">ارسال لاگ‌ها (zip)</string>
+    <string name="s1_crash_title">برنامه بسته شد</string>
+    <string name="s1_crash_msg">گزارش خطا ذخیره شد (%1$s). بستهٔ لاگ را بفرستید تا مشکل رفع شود.</string>
+    <string name="s1_setup_failed">آماده‌سازی کانتینر ناموفق بود — لاگ‌ها › ارسال لاگ‌ها</string>
 </resources>

@@ -11,3 +11,6 @@ mkdir -p app/src/main/assets app/src/main/jniLibs/arm64-v8a
 cp -rn /tmp/wl/assets/* app/src/main/assets/
 cp /tmp/wl/lib/arm64-v8a/*.so app/src/main/jniLibs/arm64-v8a/
 echo "binaries in place"
+# Re-target hard-coded /data/data/com.winlator paths to this app's package (same length)
+pip install -q zstandard >/dev/null 2>&1 || true
+python3 tools-repackage.py app/src/main
