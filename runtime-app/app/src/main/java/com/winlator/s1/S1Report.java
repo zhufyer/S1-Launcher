@@ -92,6 +92,13 @@ public final class S1Report {
                 z.putNextEntry(new ZipEntry("device-info.txt"));
                 z.write(deviceInfo(a).getBytes("UTF-8"));
                 z.closeEntry();
+                for (String n : new String[]{"Player.log", "Player-prev.log"}) {   // Unity log (LocalLow is linked to Saves)
+                    File f = new File(S1Paths.saves(), n);
+                    if (!f.isFile()) continue;
+                    z.putNextEntry(new ZipEntry("unity/" + n));
+                    try (FileInputStream in = new FileInputStream(f)) { byte[] b = new byte[1 << 16]; int r; while ((r = in.read(b)) > 0) z.write(b, 0, r); }
+                    z.closeEntry();
+                }
                 File[] fs = S1Paths.logs().listFiles();
                 if (fs != null) for (File f : fs) {
                     if (!f.isFile() || f.length() > 64L * 1024 * 1024) continue;
