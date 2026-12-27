@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/S1Loading" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="#000" android:clickable="true" android:focusable="true">
+
+    <ImageView android:layout_width="match_parent" android:layout_height="match_parent"
+        android:scaleType="centerCrop" android:src="@drawable/bg_landscape" />
+    <View android:layout_width="match_parent" android:layout_height="match_parent" android:background="#66000000" />
+    <View android:layout_width="match_parent" android:layout_height="220dp" android:layout_gravity="bottom"
+        android:background="@drawable/s1_vignette_bottom" />
+
+    <ImageView android:layout_width="360dp" android:layout_height="180dp" android:layout_gravity="center"
+        android:layout_marginBottom="40dp" android:src="@drawable/game_logo" android:scaleType="fitCenter" />
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom"
+        android:orientation="vertical" android:paddingStart="48dp" android:paddingEnd="48dp" android:paddingBottom="28dp">
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <TextView android:id="@+id/S1LoadStage" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                android:textColor="#F1EDD2" android:textSize="14sp" android:textStyle="bold" />
+            <TextView android:id="@+id/S1LoadPercent" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:textColor="#B8C9A8" android:textSize="13sp" />
+        </LinearLayout>
+
+        <ProgressBar android:id="@+id/S1LoadBar" style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent" android:layout_height="8dp" android:layout_marginTop="8dp"
+            android:max="1000" android:progressDrawable="@drawable/s1_progress" />
+
+        <TextView android:id="@+id/S1LoadDetail" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="6dp" android:textColor="#99E8E4C9" android:textSize="11sp" android:singleLine="true"
+            android:ellipsize="end" android:textDirection="ltr" />
+
+        <LinearLayout android:id="@+id/S1LoadError" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="10dp" android:orientation="horizontal" android:visibility="gone">
+            <TextView android:id="@+id/S1LoadShare" android:layout_width="wrap_content" android:layout_height="42dp"
+                android:gravity="center" android:background="@drawable/s1_btn_primary" android:textColor="#14200E"
+                android:paddingStart="18dp" android:paddingEnd="18dp" android:text="@string/s1_share_logs"
+                android:drawableStart="@drawable/s1_ic_share_dark" android:drawablePadding="8dp" />
+            <TextView android:id="@+id/S1LoadExit" android:layout_width="wrap_content" android:layout_height="42dp"
+                android:layout_marginStart="10dp" android:gravity="center" android:background="@drawable/s1_btn_tile"
+                android:textColor="#F1EDD2" android:paddingStart="18dp" android:paddingEnd="18dp" android:text="@string/s1_exit"
+                android:drawableStart="@drawable/s1_ic_close" android:drawablePadding="8dp" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

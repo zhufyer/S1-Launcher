@@ -84,4 +84,12 @@
     <string name="s1_crash_title">The app closed unexpectedly</string>
     <string name="s1_crash_msg">A crash report was saved (%1$s). Share the log bundle so the problem can be fixed.</string>
     <string name="s1_setup_failed">Container setup failed — tap Logs > Share logs</string>
+    <string name="s1_exit">Exit</string>
+    <string name="s1_load_runtime">Preparing runtime</string>
+    <string name="s1_load_wine">Starting Wine</string>
+    <string name="s1_load_graphics">Initializing graphics (DXVK)</string>
+    <string name="s1_load_game">Loading Schedule I</string>
+    <string name="s1_load_steam">Starting Steam</string>
+    <string name="s1_load_failed">The game stopped while starting</string>
+    <string name="s1_load_gfx_failed">Graphics driver not supported — switch the Vulkan driver to Auto (Vortek)</string>
 </resources>

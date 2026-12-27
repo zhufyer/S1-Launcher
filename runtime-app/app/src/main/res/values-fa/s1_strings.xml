@@ -84,4 +84,12 @@
     <string name="s1_crash_title">برنامه بسته شد</string>
     <string name="s1_crash_msg">گزارش خطا ذخیره شد (%1$s). بستهٔ لاگ را بفرستید تا مشکل رفع شود.</string>
     <string name="s1_setup_failed">آماده‌سازی کانتینر ناموفق بود — لاگ‌ها > ارسال لاگ‌ها</string>
+    <string name="s1_exit">خروج</string>
+    <string name="s1_load_runtime">آماده‌سازی رانتایم</string>
+    <string name="s1_load_wine">راه‌اندازی Wine</string>
+    <string name="s1_load_graphics">آماده‌سازی گرافیک (DXVK)</string>
+    <string name="s1_load_game">در حال اجرای Schedule I</string>
+    <string name="s1_load_steam">راه‌اندازی Steam</string>
+    <string name="s1_load_failed">بازی هنگام اجرا متوقف شد</string>
+    <string name="s1_load_gfx_failed">درایور گرافیک پشتیبانی نمی‌شود — درایور Vulkan را روی خودکار (Vortek) بگذارید</string>
 </resources>

@@ -103,6 +103,7 @@ import java.util.Iterator;
 import java.util.concurrent.Executors;
 
 public class XServerDisplayActivity extends AppCompatActivity implements NavigationView.OnNavigationItemSelectedListener {
+    private com.winlator.s1.S1LoadingOverlay s1Overlay;
     private XServerView xServerView;
     private InputControlsView inputControlsView;
     private TouchpadView touchpadView;
@@ -147,6 +148,8 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
         ForegroundService.startSession(this);
 
         final PreloaderDialog preloaderDialog = new PreloaderDialog(this);
+        final boolean s1Mode = getIntent().getBooleanExtra("s1", false);
+        if (s1Mode) s1Overlay = new com.winlator.s1.S1LoadingOverlay(this, this::exit);
         preferences = PreferenceManager.getDefaultSharedPreferences(this);
         boolean useAndroidClipboardOnWine = preferences.getBoolean("use_android_clipboard_on_wine", false);
         clipboardManager = useAndroidClipboardOnWine ? (ClipboardManager)getSystemService(CLIPBOARD_SERVICE) : null;
@@ -162,7 +165,10 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
         if (getIntent().getBooleanExtra("s1", false)) {
             java.io.File s1log = com.winlator.s1.S1Log.newSession();
             com.winlator.s1.S1Log.i("Game session log: " + s1log.getName());
-            ProcessHelper.addDebugCallback(com.winlator.s1.S1Log::game);
+            ProcessHelper.addDebugCallback(line -> {
+                com.winlator.s1.S1Log.game(line);
+                if (s1Overlay != null) s1Overlay.onLog(line);
+            });
         }
         Menu menu = navigationView.getMenu();
         menu.findItem(R.id.menu_item_logs).setVisible(enableLogs);
@@ -235,7 +241,7 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
             this.dxwrapperConfig = DXWrappers.parseConfigs(dxwrapper, dxwrapperConfig);
         }
 
-        preloaderDialog.show(R.string.starting_up);
+        if (!s1Mode) preloaderDialog.show(R.string.starting_up);
 
         inputControlsManager = new InputControlsManager(this);
         xServer = new XServer(this, screenInfo);
@@ -249,6 +255,10 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
 
             @Override
             public void onMapWindow(Window window) {
+                if (s1Overlay != null && s1Overlay.isShowing() && window.isRenderable()) {
+                    String cls = window.getClassName().toLowerCase(java.util.Locale.ROOT);
+                    if (cls.contains("schedule") || cls.contains("unity")) s1Overlay.onGameWindow();
+                }
                 if (!flags[0] && window.isRenderable() && !window.getClassName().isEmpty()) {
                     updateCursorVisibility();
                     preloaderDialog.closeOnUiThread();
@@ -354,6 +364,7 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
 
     @Override
     public void onBackPressed() {
+        if (s1Overlay != null && s1Overlay.isShowing()) return;
         if (environment != null) {
             if (!drawerLayout.isDrawerOpen(GravityCompat.START)) {
                 drawerLayout.openDrawer(GravityCompat.START);

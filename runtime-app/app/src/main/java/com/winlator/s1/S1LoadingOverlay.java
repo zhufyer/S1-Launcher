@@ -1,0 +1,108 @@
+package com.winlator.s1;
+
+import android.app.Activity;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ProgressBar;
+import android.widget.TextView;
+import com.winlator.R;
+import java.util.Locale;
+
+/** Full-screen Schedule I loading screen shown over the X server until the game window appears. */
+public class S1LoadingOverlay {
+    private final Activity activity;
+    private final View root;
+    private final ProgressBar bar;
+    private final TextView stage, percent, detail;
+    private final Handler ui = new Handler(Looper.getMainLooper());
+    private int target = 120, cap = 150, progress = 0;
+    private volatile boolean done, failed;
+    private boolean gfxError;
+    private final long startedAt = System.currentTimeMillis();
+    private boolean slowShown;
+
+    public S1LoadingOverlay(Activity a, Runnable onExit) {
+        activity = a;
+        root = LayoutInflater.from(a).inflate(R.layout.s1_loading, null);
+        a.addContentView(root, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        bar = root.findViewById(R.id.S1LoadBar);
+        stage = root.findViewById(R.id.S1LoadStage);
+        percent = root.findViewById(R.id.S1LoadPercent);
+        detail = root.findViewById(R.id.S1LoadDetail);
+        root.findViewById(R.id.S1LoadShare).setOnClickListener(v -> S1Report.share(a));
+        root.findViewById(R.id.S1LoadExit).setOnClickListener(v -> onExit.run());
+        setStage(R.string.s1_load_runtime, 150, 220);
+        ui.post(tick);
+    }
+
+    private final Runnable tick = new Runnable() {
+        @Override public void run() {
+            if (done) return;
+            if (!failed && !slowShown && System.currentTimeMillis() - startedAt > 150_000) {
+                slowShown = true;   // still loading after 2.5 min: offer logs/exit without stopping
+                root.findViewById(R.id.S1LoadError).setVisibility(View.VISIBLE);
+                S1Log.i("Loading takes longer than 150 s");
+            }
+            if (!failed) {
+                if (progress < target) progress += Math.max(1, (target - progress) / 12);
+                else if (progress < cap) progress += 1;     // slow creep so it never looks frozen
+                bar.setProgress(progress);
+                percent.setText(String.format(Locale.US, "%d%%", progress / 10));
+            }
+            ui.postDelayed(this, 120);
+        }
+    };
+
+    private void setStage(int textRes, int newTarget, int newCap) {
+        ui.post(() -> {
+            if (failed || done) return;
+            stage.setText(textRes);
+            target = Math.max(target, newTarget);
+            cap = Math.max(cap, newCap);
+        });
+    }
+
+    public boolean isShowing() { return !done; }
+
+    /** Every Wine/Box64 output line passes through here. */
+    public void onLog(String line) {
+        if (done || line == null) return;
+        String l = line.toLowerCase(Locale.ROOT);
+        ui.post(() -> { if (!failed) detail.setText(line.trim()); });
+        if (l.contains("esync") || l.contains("wineserver") || l.contains("wine: ")) setStage(R.string.s1_load_wine, 300, 380);
+        if (l.contains("steam")) setStage(R.string.s1_load_steam, 380, 450);
+        if (l.contains("dxvk") || l.contains("dxgi") || l.contains("d3d11")) setStage(R.string.s1_load_graphics, 500, 620);
+        if (l.contains("unity") || l.contains("il2cpp") || l.contains("gameassembly") || l.contains("schedule")) setStage(R.string.s1_load_game, 700, 950);
+        if (l.contains("required instance extensions not supported") || l.contains("vkcreateinstance failed") || l.contains("no vulkan devices")) gfxError = true;
+        if (l.contains("unhandled page fault") || l.contains("unhandled exception") || l.contains("starting debugger") || l.contains("winedbg detected")) fail();
+    }
+
+    public void fail() {
+        if (failed || done) return;
+        failed = true;
+        S1Log.i("Loading failed (gfxError=" + gfxError + ")");
+        ui.post(() -> {
+            stage.setText(gfxError ? R.string.s1_load_gfx_failed : R.string.s1_load_failed);
+            stage.setTextColor(0xFFE0B050);
+            root.findViewById(R.id.S1LoadError).setVisibility(View.VISIBLE);
+        });
+    }
+
+    /** Called when a window of the game is mapped. */
+    public void onGameWindow() {
+        if (done || failed) return;
+        done = true;
+        S1Log.i("Game window shown");
+        ui.post(() -> {
+            bar.setProgress(1000);
+            percent.setText("100%");
+            root.animate().alpha(0f).setStartDelay(400).setDuration(450).withEndAction(() -> {
+                ViewGroup p = (ViewGroup) root.getParent();
+                if (p != null) p.removeView(root);
+            }).start();
+        });
+    }
+}
