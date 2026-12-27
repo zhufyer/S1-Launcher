@@ -8,8 +8,8 @@ android {
         applicationId 'ir.zhufan.s1'
         minSdkVersion 26
         targetSdkVersion 28
-        versionCode 1602
-        versionName "0.6.2"
+        versionCode 1700
+        versionName "0.7.0"
     }
 
     signingConfigs {

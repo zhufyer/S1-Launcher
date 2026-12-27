@@ -36,6 +36,7 @@ public class S1LoadingOverlay {
         root.findViewById(R.id.S1LoadExit).setOnClickListener(v -> onExit.run());
         setStage(R.string.s1_load_runtime, 150, 220);
         ui.post(tick);
+        startDxvkWatch();
     }
 
     private final Runnable tick = new Runnable() {
@@ -67,6 +68,32 @@ public class S1LoadingOverlay {
 
     public boolean isShowing() { return !done || failed; }
 
+    /** DXVK writes to logs/*_d3d11.log, not to stdout: watch it for a lost GPU device (black screen + freeze). */
+    private void startDxvkWatch() {
+        Thread t = new Thread(() -> {
+            long until = System.currentTimeMillis() + 10 * 60_000L;
+            while (!failed && System.currentTimeMillis() < until) {
+                try { Thread.sleep(1500); } catch (InterruptedException e) { return; }
+                java.io.File[] fs = S1Paths.logs().listFiles((d, n) -> !n.startsWith("prev-") && (n.endsWith("_d3d11.log") || n.endsWith("_dxgi.log")));
+                if (fs == null) continue;
+                for (java.io.File f : fs) {
+                    try {
+                        if (com.winlator.core.FileUtils.readString(f).contains("VK_ERROR_DEVICE_LOST")) {
+                            deviceLost = true;
+                            S1Log.i("DXVK: VK_ERROR_DEVICE_LOST detected");
+                            fail();
+                            return;
+                        }
+                    } catch (Exception ignored) {}
+                }
+            }
+        }, "s1-dxvk-watch");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    private volatile boolean deviceLost;
+
     /** Every Wine/Box64 output line passes through here. */
     public void onLog(String line) {
         if (line == null || failed) return;
@@ -96,7 +123,12 @@ public class S1LoadingOverlay {
                 root.setAlpha(1f);
                 if (root.getParent() == null) activity.addContentView(root, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
             }
-            stage.setText(gfxError ? R.string.s1_load_gfx_failed : R.string.s1_load_failed);
+            if (deviceLost) {
+                S1Settings st = new S1Settings(activity);
+                int next = Math.min(st.compat() + 1, S1Settings.MAX_COMPAT);
+                String[] names = activity.getResources().getStringArray(R.array.s1_compat_levels);
+                stage.setText(activity.getString(R.string.s1_load_device_lost, names[next]));
+            } else stage.setText(gfxError ? R.string.s1_load_gfx_failed : R.string.s1_load_failed);
             stage.setTextColor(0xFFE0B050);
             root.findViewById(R.id.S1LoadError).setVisibility(View.VISIBLE);
         });

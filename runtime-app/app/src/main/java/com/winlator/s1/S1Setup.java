@@ -70,6 +70,7 @@ public final class S1Setup {
         else vk = drv;
         int compat = s.compat();
         String res = compat >= 2 && s.resolution().equals(dev.screenSize) ? "960x540" : s.resolution();
+        boolean wined3d = compat >= 3;
         if (vk.equals("vortek")) {
             // Mali/Vortek: cap GPU memory the game sees, bigger BCn image cache, async pipelines
             cfg = "vkMaxVersion=1.3,maxDeviceMemory=" + (compat >= 1 ? "2048" : "4096")
@@ -79,8 +80,14 @@ public final class S1Setup {
         ct.setScreenSize(res);
         ct.setGraphicsDriver(vk + ",gladio");
         ct.setGraphicsDriverConfig(cfg);
-        ct.setDXWrapper("dxvk");
-        ct.setDXWrapperConfig("version=" + (compat >= 1 ? "1.10.3" : "2.4.1") + ",framerate=0");
+        if (wined3d) {
+            // levels 3/4: WineD3D instead of DXVK (OpenGL through Gladio, or WineD3D's own Vulkan renderer)
+            ct.setDXWrapper("wined3d");
+            ct.setDXWrapperConfig("renderer=" + (compat == 3 ? "gl" : "vulkan") + ",csmt=3,VideoMemorySize=2048,strict_shader_math=1,OffscreenRenderingMode=fbo");
+        } else {
+            ct.setDXWrapper("dxvk");
+            ct.setDXWrapperConfig("version=" + (compat >= 1 ? "1.10.3" : "2.4.1") + ",framerate=0");
+        }
         ct.setBox64Preset(s.box64());
         ct.setDrives(drives());
         if (s.bigCoresOnly()) { ct.setCPUList(dev.bigCores); ct.setCPUListWoW64(dev.bigCores); }
@@ -100,7 +107,7 @@ public final class S1Setup {
 
         try { linkSaves(ct); } catch (Exception e) { S1Log.e("Saves link", e); }
         writeShortcut(ct, s);
-        S1Log.i("Configured: " + dev.summary() + " driver=" + drv + " compat=" + compat + " dxvk=" + (compat >= 1 ? "1.10.3" : "2.4.1") + " vk=" + cfg + " res=" + res + " box64=" + s.box64() + " cpus=" + ct.getCPUList());
+        S1Log.i("Configured: " + dev.summary() + " driver=" + drv + " compat=" + compat + " dx=" + (wined3d ? (compat == 3 ? "wined3d-gl" : "wined3d-vulkan") : compat >= 1 ? "dxvk-1.10.3" : "dxvk-2.4.1") + " vk=" + cfg + " res=" + res + " box64=" + s.box64() + " cpus=" + ct.getCPUList());
     }
 
     /** Before each start: if the previous DXVK log shows a lost GPU device, step up the compatibility level once. */
@@ -114,9 +121,12 @@ public final class S1Setup {
             old.delete();
             f.renameTo(old);
         }
-        if (lost) {
-            S1Log.i("Previous run: VK_ERROR_DEVICE_LOST");
-            if (s.compatAuto() && s.compat() < 2) {
+        boolean badExit = c.getSharedPreferences("s1", Context.MODE_PRIVATE).getBoolean("last_exit_bad", false);
+        c.getSharedPreferences("s1", Context.MODE_PRIVATE).edit().remove("last_exit_bad").apply();
+        if (badExit) S1Log.i("Previous run ended with a native crash / freeze");
+        if (lost || (badExit && s.compat() >= 2)) {
+            if (lost) S1Log.i("Previous run: VK_ERROR_DEVICE_LOST");
+            if (s.compatAuto() && s.compat() < S1Settings.MAX_COMPAT) {
                 s.put("compat", s.compat() + 1);
                 S1Log.i("Compatibility level raised to " + s.compat());
             }

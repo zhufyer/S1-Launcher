@@ -108,6 +108,8 @@ public final class S1Report {
                     }
                 } catch (Exception ignored) {}
                 S1Log.i("Recorded process exit: " + reasonName(r) + " " + e.getDescription());
+                if (r == android.app.ApplicationExitInfo.REASON_CRASH_NATIVE || r == android.app.ApplicationExitInfo.REASON_ANR)
+                    sp.edit().putBoolean("last_exit_bad", true).apply();
                 newest = f;
             }
             sp.edit().putLong("last_exit_ts", max).apply();
