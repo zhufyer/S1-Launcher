@@ -96,7 +96,7 @@
     <string name="s1_set_compat_auto">Auto-adjust after GPU errors</string>
     <string name="s1_set_licenses">Open-source licenses</string>
     <string name="s1_licenses_text">Schedule I Mobile Launcher is built on open-source software:\n• Winlator 11.3 (brunodev85) – LGPL-2.1\n• Wine – LGPL-2.1\n• Box64 – MIT\n• DXVK – zlib\n• Mesa (Turnip, Zink, Vortek client) – MIT\n• GStreamer, FreeType and other rootfs libraries – their own licenses\nSource of the modified components: github.com/zhufyer/S1-Launcher (private).\nSchedule I © TVGS. Requires your own Steam copy.</string>
-    <string-array name="s1_compat_levels"><item>Standard (DXVK 2.4)</item><item>Compatibility (DXVK 1.10)</item><item>Safe (DXVK 1.10, 960x540)</item><item>OpenGL (WineD3D)</item><item>Vulkan (WineD3D)</item></string-array>
+    <string-array name="s1_compat_levels"><item>Standard (DXVK 2.4)</item><item>Compatibility (DXVK 1.10)</item><item>Safe (DXVK 1.10, 960x540)</item><item>OpenGL 4.6 (WineD3D + Zink)</item><item>Vulkan (WineD3D)</item><item>OpenGL (WineD3D + Gladio, FL 10)</item></string-array>
     <string name="s1_menu_resume">Resume</string>
     <string name="s1_menu_keyboard">Keyboard</string>
     <string name="s1_menu_exit">Exit game</string>

@@ -78,12 +78,12 @@ public final class S1Setup {
                 + ",resourceMemoryType=0,asyncPipelineCreation=1,exposedDeviceExtensions=all|";
         }
         ct.setScreenSize(res);
-        ct.setGraphicsDriver(vk + ",gladio");
+        ct.setGraphicsDriver(vk + "," + (compat == 3 ? "zink" : "gladio"));
         ct.setGraphicsDriverConfig(cfg);
         if (wined3d) {
             // levels 3/4: WineD3D instead of DXVK (OpenGL through Gladio, or WineD3D's own Vulkan renderer)
             ct.setDXWrapper("wined3d");
-            ct.setDXWrapperConfig("renderer=" + (compat == 3 ? "gl" : "vulkan") + ",csmt=3,VideoMemorySize=2048,strict_shader_math=1,OffscreenRenderingMode=fbo");
+            ct.setDXWrapperConfig("renderer=" + (compat == 4 ? "vulkan" : "gl") + ",csmt=3,VideoMemorySize=2048,strict_shader_math=1,OffscreenRenderingMode=fbo");
         } else {
             ct.setDXWrapper("dxvk");
             ct.setDXWrapperConfig("version=" + (compat >= 1 ? "1.10.3" : "2.4.1") + ",framerate=0");
@@ -107,7 +107,7 @@ public final class S1Setup {
 
         try { linkSaves(ct); } catch (Exception e) { S1Log.e("Saves link", e); }
         writeShortcut(ct, s);
-        S1Log.i("Configured: " + dev.summary() + " driver=" + drv + " compat=" + compat + " dx=" + (wined3d ? (compat == 3 ? "wined3d-gl" : "wined3d-vulkan") : compat >= 1 ? "dxvk-1.10.3" : "dxvk-2.4.1") + " vk=" + cfg + " res=" + res + " box64=" + s.box64() + " cpus=" + ct.getCPUList());
+        S1Log.i("Configured: " + dev.summary() + " driver=" + drv + " compat=" + compat + " dx=" + (wined3d ? (compat == 3 ? "wined3d-gl-zink" : compat == 4 ? "wined3d-vulkan" : "wined3d-gl-gladio-fl10") : compat >= 1 ? "dxvk-1.10.3" : "dxvk-2.4.1") + " vk=" + cfg + " res=" + res + " box64=" + s.box64() + " cpus=" + ct.getCPUList());
     }
 
     /** Before each start: if the previous DXVK log shows a lost GPU device, step up the compatibility level once. */
@@ -155,8 +155,9 @@ public final class S1Setup {
     }
 
     static void writeShortcut(Container ct, S1Settings s) {
-        String[] wh = s.resolution().split("x");
+        String[] wh = ct.getScreenSize().split("x");
         String args = "-screen-fullscreen 1 -screen-width " + wh[0] + " -screen-height " + wh[1] + " -force-d3d11";
+        if (s.compat() == 5) args += " -force-feature-level-10-0";
         String target;
         if (s.steamFirst()) {
             // Steam must be running for Steamworks; start it silently, then the game.
@@ -185,7 +186,7 @@ public final class S1Setup {
             + "StartupWMClass=schedule i.exe\n"
             + "\n[Extra Data]\n"
             + (args.isEmpty() ? "" : "execArgs=" + args + "\n")
-            + "screenSize=" + s.resolution() + "\n";
+            + "screenSize=" + ct.getScreenSize() + "\n";
         FileUtils.writeString(f, content);
     }
 

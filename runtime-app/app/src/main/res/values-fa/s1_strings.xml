@@ -96,7 +96,7 @@
     <string name="s1_set_compat_auto">تنظیم خودکار بعد از خطای GPU</string>
     <string name="s1_set_licenses">مجوزهای متن‌باز</string>
     <string name="s1_licenses_text">این لانچر بر پایهٔ نرم‌افزارهای متن‌باز ساخته شده است:\n• Winlator 11.3 (brunodev85) – LGPL-2.1\n• Wine – LGPL-2.1\n• Box64 – MIT\n• DXVK – zlib\n• Mesa (Turnip، Zink، Vortek) – MIT\n• سایر کتابخانه‌های rootfs – مجوزهای خودشان\nسورس اجزای تغییر یافته: github.com/zhufyer/S1-Launcher (خصوصی).\nSchedule I © TVGS. نیاز به نسخهٔ Steam خودتان دارد.</string>
-    <string-array name="s1_compat_levels"><item>استاندارد (DXVK 2.4)</item><item>سازگاری (DXVK 1.10)</item><item>ایمن (DXVK 1.10، 960x540)</item><item>OpenGL (WineD3D)</item><item>Vulkan (WineD3D)</item></string-array>
+    <string-array name="s1_compat_levels"><item>استاندارد (DXVK 2.4)</item><item>سازگاری (DXVK 1.10)</item><item>ایمن (DXVK 1.10، 960x540)</item><item>OpenGL 4.6 (WineD3D + Zink)</item><item>Vulkan (WineD3D)</item><item>OpenGL (WineD3D + Gladio، FL 10)</item></string-array>
     <string name="s1_menu_resume">ادامه</string>
     <string name="s1_menu_keyboard">کیبورد</string>
     <string name="s1_menu_exit">خروج از بازی</string>

@@ -802,7 +802,12 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
             case GraphicsDrivers.ZINK:
                 envVars.put("GALLIUM_DRIVER", "zink");
                 envVars.put("ZINK_CONTEXT_THREADED", "1");
-                if (graphicsDriver[0].equals(GraphicsDrivers.VORTEK)) envVars.put("MESA_GL_VERSION_OVERRIDE", "3.3");
+                if (getIntent().getBooleanExtra("s1", false)) {
+                    // Schedule I needs a D3D11 feature level 11 device from WineD3D: expose GL 4.6 core
+                    envVars.put("MESA_GL_VERSION_OVERRIDE", "4.6");
+                    envVars.put("MESA_GLSL_VERSION_OVERRIDE", "460");
+                }
+                else if (graphicsDriver[0].equals(GraphicsDrivers.VORTEK)) envVars.put("MESA_GL_VERSION_OVERRIDE", "3.3");
 
                 if (changed) TarCompressorUtils.extract(TarCompressorUtils.Type.ZSTD, this, "graphics_driver/zink-"+DefaultVersion.ZINK+".tzst", rootDir);
                 break;
