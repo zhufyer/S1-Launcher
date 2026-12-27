@@ -143,7 +143,11 @@ public class S1HomeActivity extends AppCompatActivity {
 
     private void pill(String label, String value, boolean good) {
         TextView t = new TextView(this);
-        t.setText((good ? "✓ " : "• ") + label + ": " + value);
+        t.setText(label + ": " + value);
+        t.setCompoundDrawablesRelativeWithIntrinsicBounds(good ? R.drawable.s1_ic_check : R.drawable.s1_ic_warn, 0, 0, 0);
+        t.setCompoundDrawablePadding(S1Dialogs.dp(this, 6));
+        android.graphics.drawable.Drawable ic = t.getCompoundDrawablesRelative()[0];
+        if (ic != null) { int sz = S1Dialogs.dp(this, 14); ic.setBounds(0, 0, sz, sz); t.setCompoundDrawablesRelative(ic, null, null, null); }
         t.setTextColor(Color.parseColor("#F1EDD2"));
         t.setTextSize(11);
         t.setSingleLine(true);
@@ -159,7 +163,7 @@ public class S1HomeActivity extends AppCompatActivity {
         GameVerifier.Result r = GameVerifier.check(S1Paths.game());
         device.setText("SCHEDULE I  ·  " + dev.summary());
         status.removeAllViews(); status2.removeAllViews(); pillCount = 0;
-        pill(getString(R.string.s1_st_game), r.ok() ? getString(R.string.s1_game_ok).replace(" ✓", "") : !r.blocked.isEmpty() ? getString(R.string.s1_game_blocked) : getString(R.string.s1_game_missing), r.ok());
+        pill(getString(R.string.s1_st_game), r.ok() ? getString(R.string.s1_game_ok) : !r.blocked.isEmpty() ? getString(R.string.s1_game_blocked) : getString(R.string.s1_game_missing), r.ok());
         boolean rt = !RootFSInstaller.isInstallNeeded(this);
         pill(getString(R.string.s1_st_runtime), rt ? getString(R.string.s1_runtime_ready) : getString(R.string.s1_runtime_first), rt);
         pill(getString(R.string.s1_st_driver), driverLabel(settings.driver()), true);
@@ -280,7 +284,10 @@ public class S1HomeActivity extends AppCompatActivity {
         a.setTextSize(14);
         a.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         TextView v = new TextView(this);
-        v.setText(value == null ? "›" : value + "  ›");
+        v.setText(value == null ? "" : value);
+        v.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, R.drawable.s1_ic_chevron, 0);
+        v.setCompoundDrawablePadding(S1Dialogs.dp(this, 4));
+        v.setGravity(Gravity.CENTER_VERTICAL);
         v.setTextColor(Color.parseColor("#B8C9A8"));
         v.setTextSize(12);
         v.setMaxWidth(S1Dialogs.dp(this, 210));
@@ -421,10 +428,8 @@ public class S1HomeActivity extends AppCompatActivity {
         Arrays.sort(fs, (a, c) -> Long.compare(c.lastModified(), a.lastModified()));
         String[] names = new String[Math.min(fs.length, 25)];
         for (int i = 0; i < names.length; i++) names[i] = fs[i].getName();
-        String[] withShare = new String[names.length + 1];
-        withShare[0] = "📤  " + getString(R.string.s1_share_logs);
-        System.arraycopy(names, 0, withShare, 1, names.length);
-        S1Dialogs.choose(this, S1Paths.logs().getPath(), withShare, -1, i -> { if (i == 0) S1Report.share(this); else showTail(fs[i - 1]); });
+        S1Dialogs.chooseWithAction(this, S1Paths.logs().getPath(), getString(R.string.s1_share_logs), R.drawable.s1_ic_share,
+            () -> S1Report.share(this), names, i -> showTail(fs[i]));
     }
 
     private void showTail(File f) {

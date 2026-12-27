@@ -81,7 +81,9 @@ public final class S1Dialogs {
         for (int i = 0; i < items.length; i++) {
             final int idx = i;
             TextView row = new TextView(a);
-            row.setText((i == selected ? "●  " : "○  ") + items[i]);
+            row.setText(items[i]);
+            row.setCompoundDrawablesRelativeWithIntrinsicBounds(i == selected ? R.drawable.s1_ic_radio_on : R.drawable.s1_ic_radio_off, 0, 0, 0);
+            row.setCompoundDrawablePadding(dp(a, 12));
             row.setTextColor(Color.parseColor(i == selected ? "#F1EDD2" : "#D8D4BA"));
             row.setTextSize(15);
             row.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
@@ -96,6 +98,28 @@ public final class S1Dialogs {
         }
         ((LinearLayout) d.findViewById(R.id.S1DlgButtons)).addView(button(a, a.getString(R.string.s1_close), false, v -> d.dismiss()));
         d.show();
+        return d;
+    }
+
+    /** List with an optional leading action row that has its own icon (e.g. share). */
+    public static Dialog chooseWithAction(Activity a, CharSequence title, CharSequence actionText, int actionIcon, Runnable action, CharSequence[] items, OnPick pick) {
+        Dialog d = choose(a, title, items, -1, pick);
+        LinearLayout body = d.findViewById(R.id.S1DlgBody);
+        for (int i = 0; i < body.getChildCount(); i++) ((TextView) body.getChildAt(i)).setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.s1_ic_logs, 0, 0, 0);
+        TextView row = new TextView(a);
+        row.setText(actionText);
+        row.setTextColor(Color.parseColor("#F1EDD2"));
+        row.setTextSize(15);
+        row.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
+        row.setBackgroundResource(R.drawable.s1_row_selected);
+        row.setCompoundDrawablesRelativeWithIntrinsicBounds(actionIcon, 0, 0, 0);
+        row.setCompoundDrawablePadding(dp(a, 12));
+        row.setPadding(dp(a, 14), 0, dp(a, 14), 0);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(a, 46));
+        lp.bottomMargin = dp(a, 6);
+        row.setLayoutParams(lp);
+        row.setOnClickListener(v -> { d.dismiss(); action.run(); });
+        body.addView(row, 0);
         return d;
     }
 
