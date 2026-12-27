@@ -1,0 +1,173 @@
+package com.winlator.s1;
+
+import android.content.Context;
+import android.content.Intent;
+import com.winlator.XServerDisplayActivity;
+import com.winlator.container.Container;
+import com.winlator.container.ContainerManager;
+import com.winlator.core.Callback;
+import com.winlator.core.EnvVars;
+import com.winlator.core.FileUtils;
+import com.winlator.core.StringUtils;
+import org.json.JSONObject;
+import java.io.File;
+
+/** Creates and keeps the "Schedule I" Wine container configured for the device. */
+public final class S1Setup {
+    private S1Setup() {}
+
+    public static final String CONTAINER_NAME = "Schedule I";
+    private static final String WINE_DIR = "D:\\";
+
+    public static Container find(Context c) {
+        S1Settings s = new S1Settings(c);
+        ContainerManager cm = new ContainerManager(c);
+        Container ct = s.containerId() > 0 ? cm.getContainerById(s.containerId()) : null;
+        if (ct == null) for (Container x : cm.getContainers()) if (CONTAINER_NAME.equals(x.getName())) { ct = x; s.put("container_id", x.id); }
+        return ct;
+    }
+
+    public static void ensure(Context c, Callback<Container> done) {
+        Container existing = find(c);
+        if (existing != null) { configure(c, existing); done.call(existing); return; }
+        try {
+            JSONObject data = new JSONObject();
+            data.put("name", CONTAINER_NAME);
+            data.put("screenSize", new S1Settings(c).resolution());
+            data.put("envVars", Container.DEFAULT_ENV_VARS);
+            data.put("cpuList", Container.getFallbackCPUList());
+            data.put("cpuListWoW64", Container.getFallbackCPUList());
+            data.put("graphicsDriver", "vortek,gladio");
+            data.put("dxwrapper", "dxvk");
+            data.put("audioDriver", "alsa");
+            data.put("wincomponents", Container.DEFAULT_WINCOMPONENTS);
+            data.put("drives", drives());
+            data.put("box64Preset", "INTERMEDIATE");
+            data.put("desktopTheme", com.winlator.core.WineThemeManager.DEFAULT_DESKTOP_THEME);
+            new ContainerManager(c).createContainerAsync(data, ct -> {
+                if (ct != null) {
+                    new S1Settings(c).put("container_id", ct.id);
+                    S1Log.i("Container created id=" + ct.id);
+                    configure(c, ct);
+                } else S1Log.i("Container creation failed");
+                done.call(ct);
+            });
+        } catch (Exception e) { S1Log.e("ensure container", e); done.call(null); }
+    }
+
+    static String drives() {
+        return "D:" + S1Paths.game().getAbsolutePath() + "E:" + S1Paths.root().getAbsolutePath();
+    }
+
+    /** Applies the device profile + user settings to the container and writes the game shortcut. */
+    public static void configure(Context c, Container ct) {
+        S1Settings s = new S1Settings(c);
+        DeviceProfile dev = DeviceProfile.get(c);
+        String drv = s.resolvedDriver();
+        String vk, cfg = "";
+        if (drv.startsWith("custom:")) { vk = "custom"; cfg = "name=" + drv.substring(7); }
+        else vk = drv;
+        ct.setScreenSize(s.resolution());
+        ct.setGraphicsDriver(vk + ",gladio");
+        ct.setGraphicsDriverConfig(cfg);
+        ct.setDXWrapper("dxvk");
+        ct.setBox64Preset(s.box64());
+        ct.setDrives(drives());
+        if (s.bigCoresOnly()) { ct.setCPUList(dev.bigCores); ct.setCPUListWoW64(dev.bigCores); }
+        else { ct.setCPUList(Container.getFallbackCPUList()); ct.setCPUListWoW64(Container.getFallbackCPUList()); }
+
+        EnvVars env = new EnvVars(Container.DEFAULT_ENV_VARS);
+        env.put("WINEESYNC", "1");
+        env.put("DXVK_HUD", s.hud() ? "fps,frametimes,gpuload" : "0");
+        if (!"0".equals(s.fpsLimit())) env.put("DXVK_FRAME_RATE", s.fpsLimit());
+        env.put("DXVK_STATE_CACHE", "1");
+        env.put("DXVK_LOG_LEVEL", "warn");
+        env.put("DXVK_LOG_PATH", "E:\\logs");
+        if (dev.gpu == DeviceProfile.Gpu.MALI) {
+            // Mali via Vortek: keep DXVK conservative, avoid features Mali drivers emulate slowly
+            env.put("DXVK_CONFIG", "dxgi.maxFrameLatency=1;d3d11.relaxedBarriers=True");
+        } else {
+            env.put("DXVK_CONFIG", "dxgi.maxFrameLatency=1");
+        }
+        if (!"en".equals(LangPack.active())) env.put("WINEDLLOVERRIDES", "winhttp=n,b");
+        ct.setEnvVars(env.toString());
+        ct.saveData();
+
+        try { linkSaves(ct); } catch (Exception e) { S1Log.e("Saves link", e); }
+        writeShortcut(ct, s);
+        S1Log.i("Configured: " + dev.summary() + " driver=" + drv + " res=" + s.resolution() + " box64=" + s.box64() + " cpus=" + ct.getCPUList());
+    }
+
+    /** <prefix>/users/xuser/AppData/LocalLow/TVGS/Schedule I -> /storage/emulated/0/game/schedule_I/Saves */
+    static void linkSaves(Container ct) throws Exception {
+        S1Paths.saves().mkdirs();
+        File parent = new File(ct.getUserDir(), "AppData/LocalLow/TVGS");
+        parent.mkdirs();
+        File link = new File(parent, "Schedule I");
+        String target = S1Paths.saves().getAbsolutePath();
+        try { if (target.equals(android.system.Os.readlink(link.getPath()))) return; } catch (Exception ignored) {}
+        if (link.isDirectory()) {
+            File[] fs = link.listFiles();
+            if (fs != null) for (File f : fs) f.renameTo(new File(S1Paths.saves(), f.getName()));
+            FileUtils.delete(link);
+        } else link.delete();
+        FileUtils.symlink(target, link.getPath());
+        S1Log.i("Saves linked -> " + target);
+    }
+
+    public static File shortcutFile(Container ct) {
+        return new File(ct.getStartMenuDir(), "Schedule I.desktop");
+    }
+
+    static void writeShortcut(Container ct, S1Settings s) {
+        String[] wh = s.resolution().split("x");
+        String args = "-screen-fullscreen 1 -screen-width " + wh[0] + " -screen-height " + wh[1] + " -force-d3d11";
+        String target;
+        if (s.steamFirst()) {
+            // Steam must be running for Steamworks; start it silently, then the game.
+            String bat = "@echo off\r\n"
+                + "set STEAM=C:\\Program Files (x86)\\Steam\\steam.exe\r\n"
+                + "if exist \"%STEAM%\" (\r\n"
+                + "  tasklist | find /i \"steam.exe\" >nul || start \"\" \"%STEAM%\" -silent -no-browser -nofriendsui -noverifyfiles\r\n"
+                + "  timeout /t 20 /nobreak >nul\r\n"
+                + ")\r\n"
+                + "cd /d D:\\\r\n"
+                + "start \"\" /wait \"D:\\" + GameVerifier.EXE + "\" " + args + "\r\n";
+            FileUtils.writeString(new File(S1Paths.root(), "s1_start.bat"), bat);
+            target = StringUtils.escapeDOSPath("E:\\s1_start.bat");
+            args = "";
+        } else {
+            target = StringUtils.escapeDOSPath(WINE_DIR + GameVerifier.EXE);
+        }
+        File f = shortcutFile(ct);
+        f.getParentFile().mkdirs();
+        String content = "[Desktop Entry]\n"
+            + "Name=Schedule I\n"
+            + "Exec=env WINEPREFIX=\"/home/xuser/.wine\" wine " + target + "\n"
+            + "Type=Application\n"
+            + "StartupNotify=true\n"
+            + "Icon=schedule_i\n"
+            + "StartupWMClass=schedule i.exe\n"
+            + "\n[Extra Data]\n"
+            + (args.isEmpty() ? "" : "execArgs=" + args + "\n")
+            + "screenSize=" + s.resolution() + "\n";
+        FileUtils.writeString(f, content);
+    }
+
+    public static Intent playIntent(Context c, Container ct) {
+        Intent i = new Intent(c, XServerDisplayActivity.class);
+        i.putExtra("container_id", ct.id);
+        i.putExtra("shortcut_path", shortcutFile(ct).getPath());
+        i.putExtra("s1", true);
+        return i;
+    }
+
+    /** Runs any Windows program in the container (e.g. SteamSetup.exe placed in game/schedule_I). */
+    public static Intent execIntent(Context c, Container ct, File exe) {
+        Intent i = new Intent(c, XServerDisplayActivity.class);
+        i.putExtra("container_id", ct.id);
+        i.putExtra("exec_path", exe.getAbsolutePath());
+        i.putExtra("s1", true);
+        return i;
+    }
+}

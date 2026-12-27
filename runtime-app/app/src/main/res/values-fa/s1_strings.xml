@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="s1_app_name">Schedule I</string>
+    <string name="s1_play">اجرا</string>
+    <string name="s1_internal_build">نسخهٔ تست داخلی · با نسخهٔ Steam خودتان · غیرقابل انتشار</string>
+    <string name="s1_tile_import">📂  وارد کردن بازی</string>
+    <string name="s1_tile_settings">⚙  تنظیمات</string>
+    <string name="s1_tile_logs">📄  لاگ‌ها</string>
+    <string name="s1_tile_lang">🌐  زبان</string>
+    <string name="s1_settings">تنظیمات</string>
+
+    <string name="s1_st_game">بازی</string>
+    <string name="s1_st_runtime">رانتایم</string>
+    <string name="s1_st_driver">گرافیک</string>
+    <string name="s1_st_saves">سیوها</string>
+    <string name="s1_st_lang">زبان بازی</string>
+    <string name="s1_game_ok">نسخهٔ Steam آماده است ✓</string>
+    <string name="s1_game_missing">وارد نشده</string>
+    <string name="s1_game_blocked">فایل‌های غیر Steam را حذف کنید</string>
+    <string name="s1_runtime_ready">آماده (Box64 · Wine · DXVK)</string>
+    <string name="s1_runtime_first">در اولین اجرا نصب می‌شود</string>
+    <string name="s1_saves_n">%1$d مورد · game/schedule_I/Saves</string>
+
+    <string name="s1_hint_ready">بهینه‌شده برای %1$s</string>
+    <string name="s1_hint_import">اول پوشهٔ Steam بازی را وارد کنید</string>
+    <string name="s1_hint_blocked">پچ جانبی در پوشهٔ Game پیدا شد</string>
+    <string name="s1_preparing">در حال آماده‌سازی…</string>
+
+    <string name="s1_perm_title">دسترسی حافظه</string>
+    <string name="s1_perm_msg">فایل‌های بازی، سیوها و لاگ‌ها در /storage/emulated/0/game/schedule_I نگه داشته می‌شوند.</string>
+    <string name="s1_allow">اجازه</string>
+    <string name="s1_ok">باشه</string>
+    <string name="s1_cancel">انصراف</string>
+    <string name="s1_close">بستن</string>
+
+    <string name="s1_import_title">وارد کردن Schedule I</string>
+    <string name="s1_import_msg">پوشهٔ Steam بازی (steamapps\\common\\Schedule I) را به گوشی منتقل و اینجا انتخاب کنید. فقط فایل‌های اصلی Steam منتقل می‌شوند و پچ‌های جانبی رد می‌شوند.</string>
+    <string name="s1_pick_folder">انتخاب پوشه</string>
+    <string name="s1_importing">در حال انتقال %1$s · %2$d از %3$d مگابایت</string>
+    <string name="s1_imported">انتقال انجام شد.</string>
+    <string name="s1_imported_skipped">انتقال انجام شد. %1$d فایل غیر Steam رد شد.</string>
+    <string name="s1_import_failed">انتقال ناموفق: %1$s</string>
+
+    <string name="s1_sec_game">بازی</string>
+    <string name="s1_sec_graphics">گرافیک و کارایی</string>
+    <string name="s1_sec_steam">Steam</string>
+    <string name="s1_sec_app">لانچر</string>
+    <string name="s1_set_game_lang">زبان بازی</string>
+    <string name="s1_set_res">رزولوشن</string>
+    <string name="s1_set_driver">درایور Vulkan</string>
+    <string name="s1_set_add_driver">افزودن درایور (.zip)</string>
+    <string name="s1_set_box64">پیش‌تنظیم Box64</string>
+    <string name="s1_set_fps">محدودیت FPS</string>
+    <string name="s1_set_bigcores">فقط هسته‌های قوی</string>
+    <string name="s1_set_hud">نمایش کارایی</string>
+    <string name="s1_set_steam_first">اجرای Steam قبل از بازی</string>
+    <string name="s1_set_install_steam">نصب Steam در کانتینر</string>
+    <string name="s1_set_ui_lang">زبان لانچر</string>
+    <string name="s1_set_advanced">پیشرفته (Winlator)</string>
+    <string name="s1_set_profile">پروفایل گوشی</string>
+    <string name="s1_set_reset">بازگشت به تنظیمات گوشی</string>
+    <string name="s1_on">روشن</string>
+    <string name="s1_off">خاموش</string>
+    <string name="s1_unlimited">نامحدود</string>
+    <string name="s1_auto">خودکار (%1$s)</string>
+    <string name="s1_driver_vortek">Vortek (مالی / ایمورتالیس، درایور سیستم)</string>
+    <string name="s1_driver_turnip">Turnip (آدرنو)</string>
+    <string name="s1_driver_custom">دلخواه: %1$s</string>
+    <string name="s1_driver_added">درایور اضافه شد: %1$s</string>
+    <string name="s1_driver_help">بسته‌های درایور (.zip شامل lib*.so و فایل ICD) مثل PanVK یا Turnip در پوشهٔ game/schedule_I/drivers قرار می‌گیرند.</string>
+    <string name="s1_lang_system">پیش‌فرض گوشی</string>
+    <string name="s1_lang_pack_missing">متن فارسی بازی به بستهٔ ترجمه در %1$s نیاز دارد. تا اضافه نشود، بازی انگلیسی می‌ماند.</string>
+    <string name="s1_steam_downloading">در حال دانلود SteamSetup.exe…</string>
+    <string name="s1_steam_failed">دانلود Steam ناموفق: %1$s</string>
+    <string name="s1_no_logs">هنوز لاگی نیست.</string>
+    <string name="s1_reset_done">تنظیمات پیش‌فرض برگشت.</string>
+    <string name="s1_preset_stability">پایداری</string>
+    <string name="s1_preset_conservative">محافظه‌کار</string>
+    <string name="s1_preset_intermediate">متعادل</string>
+    <string name="s1_preset_performance">کارایی</string>
+</resources>
