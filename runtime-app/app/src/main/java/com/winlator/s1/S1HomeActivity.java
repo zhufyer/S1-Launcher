@@ -74,6 +74,11 @@ public class S1HomeActivity extends AppCompatActivity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         DriverManager.installBundled(this);
+        android.content.SharedPreferences sp = getSharedPreferences("s1", MODE_PRIVATE);
+        if (!sp.getBoolean("mig_081", false)) {   // PanVK runs best on standard DXVK; undo the old crash-based step-up once
+            if (DriverManager.isPanVK(sp.getString("driver", ""))) sp.edit().remove("compat").apply();
+            sp.edit().putBoolean("mig_081", true).apply();
+        }
         setContentView(R.layout.s1_home);
         settings = new S1Settings(this);
         dev = DeviceProfile.get(this);
@@ -336,6 +341,9 @@ public class S1HomeActivity extends AppCompatActivity {
         row(getString(R.string.s1_set_compat), compatNames[settings.compat()], v -> pick(getString(R.string.s1_set_compat), compatNames, settings.compat(),
             i -> settings.put("compat", i)));
         row(getString(R.string.s1_set_compat_auto), onOff(settings.compatAuto()), v -> { settings.put("compat_auto", !settings.compatAuto()); openSettings(); });
+        row(getString(R.string.s1_set_recommended), getString(R.string.s1_set_recommended_sub), v -> {
+            settings.applyRecommended(); DriverManager.installBundled(this);
+            android.widget.Toast.makeText(this, R.string.s1_set_recommended_done, android.widget.Toast.LENGTH_SHORT).show(); openSettings(); });
         String[] hudNames = getResources().getStringArray(R.array.s1_hud_modes);
         row(getString(R.string.s1_set_hud), hudNames[settings.hudMode()], v -> pick(getString(R.string.s1_set_hud), hudNames, settings.hudMode(),
             i -> settings.put("hud_mode", i)));

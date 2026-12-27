@@ -103,4 +103,7 @@
     <string name="s1_menu_exit_q">پیشرفت ذخیره‌نشده از بین می‌رود. به لانچر برگردیم؟</string>
     <string name="s1_load_device_lost">پردازندهٔ گرافیکی از کار افتاد. اجرای بعدی با: %1$s</string>
     <string-array name="s1_hud_modes"><item>خاموش</item><item>FPS</item><item>کامل (FPS، GPU، رم، CPU)</item></string-array>
+    <string name="s1_set_recommended">تنظیمات پیشنهادی این گوشی</string>
+    <string name="s1_set_recommended_sub">CPU متعادل، هسته‌های قوی، ۳۰ فریم، PanVK روی Mali</string>
+    <string name="s1_set_recommended_done">تنظیمات پیشنهادی اعمال شد</string>
 </resources>

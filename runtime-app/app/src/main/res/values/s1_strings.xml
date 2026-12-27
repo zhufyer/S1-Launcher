@@ -103,4 +103,7 @@
     <string name="s1_menu_exit_q">Unsaved progress will be lost. Exit to the launcher?</string>
     <string name="s1_load_device_lost">The GPU stopped responding. Next start uses: %1$s</string>
     <string-array name="s1_hud_modes"><item>Off</item><item>FPS</item><item>Full (FPS, GPU, RAM, CPU)</item></string-array>
+    <string name="s1_set_recommended">Recommended for this phone</string>
+    <string name="s1_set_recommended_sub">Balanced CPU, big cores, 30 FPS, PanVK on Mali</string>
+    <string name="s1_set_recommended_done">Recommended settings applied</string>
 </resources>

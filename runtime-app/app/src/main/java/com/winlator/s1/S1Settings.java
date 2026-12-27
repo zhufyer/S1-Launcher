@@ -41,6 +41,15 @@ public final class S1Settings {
     public String fpsLimit()      { return p.getString("fps", "60"); }
     public String uiLang()        { return p.getString("ui_lang", ""); }
     public int gameLang()         { return p.getInt("game_lang", 0); }
+    /** One tap "recommended for this phone": balanced CPU, big cores, 30 FPS cap, standard DXVK; Mali gets PanVK. */
+    public void applyRecommended() {
+        android.content.SharedPreferences.Editor e = p.edit()
+            .putString("res", "1280x720").putString("box64", "INTERMEDIATE").putBoolean("big_cores", true)
+            .putString("fps", "30").remove("compat").putBoolean("compat_auto", true);
+        if ("vortek".equals(dev.vulkanDriver)) e.putString("driver", "custom:" + DriverManager.BUILTIN_PANVK).remove("bad:custom:" + DriverManager.BUILTIN_PANVK);
+        e.commit();
+    }
+
     public boolean bigCoresOnly() { return p.getBoolean("big_cores", true); }
 
     public void put(String k, String v)  { p.edit().putString(k, v).commit(); }

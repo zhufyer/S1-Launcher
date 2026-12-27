@@ -101,7 +101,7 @@ public final class S1Setup {
         env.put("DXVK_STATE_CACHE", "1");
         env.put("DXVK_LOG_LEVEL", "warn");
         env.put("DXVK_LOG_PATH", "E:\\logs");
-        env.put("DXVK_CONFIG", "dxgi.maxFrameLatency=1");
+        env.put("DXVK_CONFIG", "dxgi.maxFrameLatency=1;d3d11.samplerAnisotropy=0;d3d11.relaxedBarriers=True;dxvk.numCompilerThreads=3");
         if (!"en".equals(LangPack.active())) env.put("WINEDLLOVERRIDES", "winhttp=n,b");
         ct.setEnvVars(env.toString());
         ct.saveData();
@@ -125,7 +125,9 @@ public final class S1Setup {
         boolean badExit = c.getSharedPreferences("s1", Context.MODE_PRIVATE).getBoolean("last_exit_bad", false);
         c.getSharedPreferences("s1", Context.MODE_PRIVATE).edit().remove("last_exit_bad").apply();
         if (badExit) S1Log.i("Previous run ended with a native crash / freeze");
-        if (lost || (badExit && s.compat() >= 2)) {
+        // With a user-added Vulkan driver (PanVK) a bad exit is usually memory, not the renderer: only a lost GPU steps up.
+        boolean customDrv = s.driver().startsWith("custom:");
+        if (lost || (badExit && s.compat() >= 2 && !customDrv)) {
             if (lost) S1Log.i("Previous run: VK_ERROR_DEVICE_LOST");
             if (s.compatAuto() && s.compat() < S1Settings.MAX_COMPAT) {
                 s.put("compat", s.compat() + 1);
