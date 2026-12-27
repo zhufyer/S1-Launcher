@@ -18,7 +18,7 @@ public final class S1Paths {
     public static File exe()     { return new File(game(), GameVerifier.EXE); }
 
     public static void ensure() {
-        for (File f : new File[]{root(), game(), saves(), logs(), drivers()}) if (!f.exists()) f.mkdirs();
+        for (File f : new File[]{root(), game(), saves(), logs(), drivers(), new File(root(), "mods")}) if (!f.exists()) f.mkdirs();
         try { new File(root(), ".nomedia").createNewFile(); } catch (Exception ignored) {}
     }
 

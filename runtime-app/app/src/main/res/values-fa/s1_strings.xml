@@ -107,4 +107,9 @@
     <string name="s1_set_recommended_sub">CPU متعادل، هسته‌های قوی، ۳۰ فریم، PanVK روی Mali</string>
     <string name="s1_set_recommended_done">تنظیمات پیشنهادی اعمال شد</string>
     <string name="s1_load_low_memory">حافظهٔ گوشی کم است. برنامه‌های دیگر را ببندید و «گسترش حافظه» را در تنظیمات گوشی روشن کنید.</string>
+    <string name="s1_mod_textures">بافت‌های کم‌حافظه (ماد)</string>
+    <string name="s1_mod_on">روشن</string>
+    <string name="s1_mod_off">خاموش</string>
+    <string name="s1_mod_working">در حال اعمال ماد…</string>
+    <string name="s1_mod_failed">ماد اعمال نشد: %1$s</string>
 </resources>

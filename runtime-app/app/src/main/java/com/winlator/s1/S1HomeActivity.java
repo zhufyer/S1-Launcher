@@ -344,6 +344,22 @@ public class S1HomeActivity extends AppCompatActivity {
         row(getString(R.string.s1_set_recommended), getString(R.string.s1_set_recommended_sub), v -> {
             settings.applyRecommended(); DriverManager.installBundled(this);
             android.widget.Toast.makeText(this, R.string.s1_set_recommended_done, android.widget.Toast.LENGTH_SHORT).show(); openSettings(); });
+        if (ModManager.available(ModManager.TEXTURE_MOD) || ModManager.active(ModManager.TEXTURE_MOD)) {
+            boolean on = ModManager.active(ModManager.TEXTURE_MOD);
+            row(getString(R.string.s1_mod_textures), getString(on ? R.string.s1_mod_on : R.string.s1_mod_off), v -> {
+                android.widget.Toast.makeText(this, R.string.s1_mod_working, android.widget.Toast.LENGTH_SHORT).show();
+                new Thread(() -> {
+                    String err = null;
+                    try { if (on) ModManager.disable(ModManager.TEXTURE_MOD); else ModManager.enable(ModManager.TEXTURE_MOD); }
+                    catch (Exception e) { S1Log.e("mod", e); err = e.getMessage(); }
+                    final String fe = err;
+                    runOnUiThread(() -> {
+                        if (fe != null) android.widget.Toast.makeText(this, getString(R.string.s1_mod_failed, fe), android.widget.Toast.LENGTH_LONG).show();
+                        openSettings();
+                    });
+                }).start();
+            });
+        }
         String[] hudNames = getResources().getStringArray(R.array.s1_hud_modes);
         row(getString(R.string.s1_set_hud), hudNames[settings.hudMode()], v -> pick(getString(R.string.s1_set_hud), hudNames, settings.hudMode(),
             i -> settings.put("hud_mode", i)));

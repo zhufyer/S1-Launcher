@@ -107,4 +107,9 @@
     <string name="s1_set_recommended_sub">Balanced CPU, big cores, 30 FPS, PanVK on Mali</string>
     <string name="s1_set_recommended_done">Recommended settings applied</string>
     <string name="s1_load_low_memory">Phone is low on memory. Close other apps and turn on Memory extension in phone settings.</string>
+    <string name="s1_mod_textures">Low-memory textures (mod)</string>
+    <string name="s1_mod_on">On</string>
+    <string name="s1_mod_off">Off</string>
+    <string name="s1_mod_working">Applying mod…</string>
+    <string name="s1_mod_failed">Mod failed: %1$s</string>
 </resources>
