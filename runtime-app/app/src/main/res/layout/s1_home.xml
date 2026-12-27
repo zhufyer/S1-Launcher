@@ -18,10 +18,10 @@
             <TextView android:id="@+id/S1Device" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
                 android:layout_marginStart="10dp" android:textColor="#CCE8E4C9" android:textSize="12sp"
                 android:singleLine="true" android:ellipsize="end" />
-            <TextView android:id="@+id/S1Lang" android:layout_width="44dp" android:layout_height="44dp"
-                android:background="@drawable/s1_round_btn" android:gravity="center" android:text="🌐" android:textSize="18sp" />
-            <TextView android:id="@+id/S1Settings" android:layout_width="44dp" android:layout_height="44dp" android:layout_marginStart="10dp"
-                android:background="@drawable/s1_round_btn" android:gravity="center" android:text="⚙" android:textColor="#F1EDD2" android:textSize="20sp" />
+            <ImageView android:id="@+id/S1Lang" android:layout_width="44dp" android:layout_height="44dp" android:padding="11dp"
+                android:background="@drawable/s1_round_btn" android:src="@drawable/s1_ic_language" android:contentDescription="@string/s1_set_ui_lang" />
+            <ImageView android:id="@+id/S1Settings" android:layout_width="44dp" android:layout_height="44dp" android:layout_marginStart="10dp"
+                android:padding="10dp" android:background="@drawable/s1_round_btn" android:src="@drawable/s1_ic_settings" android:contentDescription="@string/s1_settings" />
         </LinearLayout>
 
         <!-- logo + status (left, vertically centered) -->
@@ -52,15 +52,15 @@
                 android:padding="10dp">
                 <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical"
                     android:gravity="center_horizontal">
-                    <TextView android:id="@+id/S1Import" android:layout_width="48dp" android:layout_height="48dp"
-                        android:background="@drawable/s1_round_btn" android:gravity="center" android:text="📂" android:textSize="19sp" />
+                    <ImageView android:id="@+id/S1Import" android:layout_width="48dp" android:layout_height="48dp" android:padding="12dp"
+                        android:background="@drawable/s1_round_btn" android:src="@drawable/s1_ic_folder" android:contentDescription="@string/s1_short_import" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp"
                         android:text="@string/s1_short_import" android:textColor="#CCE8E4C9" android:textSize="10sp" />
                 </LinearLayout>
                 <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical"
                     android:gravity="center_horizontal" android:layout_marginStart="10dp">
-                    <TextView android:id="@+id/S1Logs" android:layout_width="48dp" android:layout_height="48dp"
-                        android:background="@drawable/s1_round_btn" android:gravity="center" android:text="📄" android:textSize="19sp" />
+                    <ImageView android:id="@+id/S1Logs" android:layout_width="48dp" android:layout_height="48dp" android:padding="12dp"
+                        android:background="@drawable/s1_round_btn" android:src="@drawable/s1_ic_logs" android:contentDescription="@string/s1_short_logs" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp"
                         android:text="@string/s1_short_logs" android:textColor="#CCE8E4C9" android:textSize="10sp" />
                 </LinearLayout>
@@ -68,6 +68,7 @@
                     android:layout_marginStart="14dp">
                     <Button android:id="@+id/S1Play" android:layout_width="match_parent" android:layout_height="60dp"
                         android:background="@drawable/s1_btn_primary" android:text="@string/s1_play" android:textColor="#14200E"
+                        android:drawableStart="@drawable/s1_ic_play" android:paddingStart="40dp" android:paddingEnd="40dp" android:drawablePadding="-24dp"
                         android:textSize="22sp" android:textStyle="bold" android:letterSpacing="0.1" android:stateListAnimator="@null" />
                     <TextView android:id="@+id/S1PlayHint" android:layout_width="match_parent" android:layout_height="wrap_content"
                         android:layout_marginTop="4dp" android:gravity="center" android:textColor="#CCE8E4C9" android:textSize="10sp"
@@ -90,9 +91,8 @@
                 android:gravity="center_vertical">
                 <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
                     android:text="@string/s1_settings" android:textColor="#F1EDD2" android:textSize="20sp" android:textStyle="bold" />
-                <TextView android:id="@+id/S1SettingsClose" android:layout_width="40dp" android:layout_height="40dp"
-                    android:gravity="center" android:text="✕" android:textColor="#F1EDD2" android:textSize="18sp"
-                    android:background="@drawable/s1_round_btn" />
+                <ImageView android:id="@+id/S1SettingsClose" android:layout_width="40dp" android:layout_height="40dp" android:padding="10dp"
+                    android:src="@drawable/s1_ic_close" android:background="@drawable/s1_round_btn" android:contentDescription="@string/s1_close" />
             </LinearLayout>
             <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
                 android:layout_marginTop="10dp" android:scrollbars="none">

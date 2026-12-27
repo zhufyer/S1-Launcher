@@ -3,10 +3,10 @@
     <string name="s1_app_name">Schedule I</string>
     <string name="s1_play">اجرا</string>
     <string name="s1_internal_build">نسخهٔ تست داخلی · با نسخهٔ Steam خودتان · غیرقابل انتشار</string>
-    <string name="s1_tile_import">📂  وارد کردن بازی</string>
-    <string name="s1_tile_settings">⚙  تنظیمات</string>
-    <string name="s1_tile_logs">📄  لاگ‌ها</string>
-    <string name="s1_tile_lang">🌐  زبان</string>
+    <string name="s1_tile_import">وارد کردن بازی</string>
+    <string name="s1_tile_settings">تنظیمات</string>
+    <string name="s1_tile_logs">لاگ‌ها</string>
+    <string name="s1_tile_lang">زبان</string>
     <string name="s1_settings">تنظیمات</string>
 
     <string name="s1_st_game">بازی</string>
@@ -14,7 +14,7 @@
     <string name="s1_st_driver">گرافیک</string>
     <string name="s1_st_saves">سیوها</string>
     <string name="s1_st_lang">زبان بازی</string>
-    <string name="s1_game_ok">نسخهٔ Steam آماده است ✓</string>
+    <string name="s1_game_ok">نسخهٔ Steam آماده است</string>
     <string name="s1_game_missing">وارد نشده</string>
     <string name="s1_game_blocked">فایل‌های غیر Steam را حذف کنید</string>
     <string name="s1_runtime_ready">آماده (Box64 · Wine · DXVK)</string>
@@ -83,5 +83,5 @@
     <string name="s1_share_logs">ارسال لاگ‌ها (zip)</string>
     <string name="s1_crash_title">برنامه بسته شد</string>
     <string name="s1_crash_msg">گزارش خطا ذخیره شد (%1$s). بستهٔ لاگ را بفرستید تا مشکل رفع شود.</string>
-    <string name="s1_setup_failed">آماده‌سازی کانتینر ناموفق بود — لاگ‌ها › ارسال لاگ‌ها</string>
+    <string name="s1_setup_failed">آماده‌سازی کانتینر ناموفق بود — لاگ‌ها > ارسال لاگ‌ها</string>
 </resources>
