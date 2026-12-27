@@ -166,7 +166,8 @@ public class S1HomeActivity extends AppCompatActivity {
         pill(getString(R.string.s1_st_game), r.ok() ? getString(R.string.s1_game_ok) : !r.blocked.isEmpty() ? getString(R.string.s1_game_blocked) : getString(R.string.s1_game_missing), r.ok());
         boolean rt = !RootFSInstaller.isInstallNeeded(this);
         pill(getString(R.string.s1_st_runtime), rt ? getString(R.string.s1_runtime_ready) : getString(R.string.s1_runtime_first), rt);
-        pill(getString(R.string.s1_st_driver), driverLabel(settings.driver()), true);
+        boolean bad = settings.driverBad(settings.driver());
+        pill(getString(R.string.s1_st_driver), bad ? getString(R.string.s1_driver_fallback, driverLabel(settings.driver()), driverLabel("auto")) : driverLabel(settings.driver()), !bad);
         File[] saves = S1Paths.saves().listFiles();
         pill(getString(R.string.s1_st_saves), String.valueOf(saves == null ? 0 : saves.length), true);
         pill(getString(R.string.s1_st_lang), "fa".equals(LangPack.active()) ? "فارسی" : "English", true);
@@ -249,7 +250,7 @@ public class S1HomeActivity extends AppCompatActivity {
         try (InputStream in = getContentResolver().openInputStream(uri)) {
             DriverManager.copyIn(in, name);
             String id = name.substring(0, name.length() - 4);
-            settings.put("driver", "custom:" + id);
+            settings.setDriver("custom:" + id);
             S1Dialogs.message(this, getString(R.string.s1_set_driver), getString(R.string.s1_driver_added, id));
         } catch (Exception e) {
             S1Log.e("Driver import", e);
@@ -361,7 +362,7 @@ public class S1HomeActivity extends AppCompatActivity {
         for (String d : DriverManager.list()) ids.add("custom:" + d);
         for (String id : ids) names.add(driverLabel(id));
         S1Dialogs.choose(this, getString(R.string.s1_set_driver), names.toArray(new String[0]),
-            ids.indexOf(settings.driver()), i -> { settings.put("driver", ids.get(i)); openSettings(); });
+            ids.indexOf(settings.driver()), i -> { settings.setDriver(ids.get(i)); openSettings(); });
     }
 
     private void chooseGameLang() {

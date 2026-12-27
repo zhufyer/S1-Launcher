@@ -92,4 +92,5 @@
     <string name="s1_load_steam">راه‌اندازی Steam</string>
     <string name="s1_load_failed">بازی هنگام اجرا متوقف شد</string>
     <string name="s1_load_gfx_failed">درایور گرافیک پشتیبانی نمی‌شود — درایور Vulkan را روی خودکار (Vortek) بگذارید</string>
+    <string name="s1_driver_fallback">%1$s سازگار نیست، استفاده از %2$s</string>
 </resources>

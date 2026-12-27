@@ -65,11 +65,11 @@ public class S1LoadingOverlay {
         });
     }
 
-    public boolean isShowing() { return !done; }
+    public boolean isShowing() { return !done || failed; }
 
     /** Every Wine/Box64 output line passes through here. */
     public void onLog(String line) {
-        if (done || line == null) return;
+        if (line == null || failed) return;
         String l = line.toLowerCase(Locale.ROOT);
         ui.post(() -> { if (!failed) detail.setText(line.trim()); });
         if (l.contains("esync") || l.contains("wineserver") || l.contains("wine: ")) setStage(R.string.s1_load_wine, 300, 380);
@@ -81,10 +81,21 @@ public class S1LoadingOverlay {
     }
 
     public void fail() {
-        if (failed || done) return;
+        if (failed) return;
         failed = true;
         S1Log.i("Loading failed (gfxError=" + gfxError + ")");
+        if (gfxError) {
+            S1Settings st = new S1Settings(activity);
+            String d = st.driver();
+            if (d.startsWith("custom:")) { st.markDriverBad(d); S1Log.i("Driver marked incompatible, next start uses Auto: " + d); }
+        }
         ui.post(() -> {
+            if (done) {                       // game window was already shown: bring the screen back
+                done = false;
+                root.animate().cancel();
+                root.setAlpha(1f);
+                if (root.getParent() == null) activity.addContentView(root, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            }
             stage.setText(gfxError ? R.string.s1_load_gfx_failed : R.string.s1_load_failed);
             stage.setTextColor(0xFFE0B050);
             root.findViewById(R.id.S1LoadError).setVisibility(View.VISIBLE);
@@ -92,7 +103,16 @@ public class S1LoadingOverlay {
     }
 
     /** Called when a window of the game is mapped. */
+    private boolean windowSeen;
+
     public void onGameWindow() {
+        if (done || failed || windowSeen) return;
+        windowSeen = true;
+        setStage(R.string.s1_load_game, 900, 980);
+        ui.postDelayed(this::reveal, 3000);
+    }
+
+    private void reveal() {
         if (done || failed) return;
         done = true;
         S1Log.i("Game window shown");

@@ -20,7 +20,15 @@ public final class S1Settings {
     public String box64()         { return p.getString("box64", dev.box64Preset); }
     /** "auto" | "vortek" | "turnip" | "custom:<name>" */
     public String driver()        { return p.getString("driver", "auto"); }
-    public String resolvedDriver(){ String d = driver(); return d.equals("auto") ? dev.vulkanDriver : d; }
+    public String resolvedDriver(){
+        String d = driver();
+        if (d.equals("auto") || driverBad(d)) return dev.vulkanDriver;
+        return d;
+    }
+    /** A custom driver that failed DXVK init is skipped (falls back to Auto) until the user picks it again. */
+    public boolean driverBad(String d) { return d.startsWith("custom:") && p.getBoolean("bad:" + d, false); }
+    public void markDriverBad(String d) { if (d.startsWith("custom:")) p.edit().putBoolean("bad:" + d, true).commit(); }
+    public void setDriver(String d)     { p.edit().putString("driver", d).remove("bad:" + d).commit(); }
     public boolean hud()          { return p.getBoolean("hud", false); }
     public boolean steamFirst()   { return p.getBoolean("steam_first", true); }
     public String fpsLimit()      { return p.getString("fps", "60"); }
