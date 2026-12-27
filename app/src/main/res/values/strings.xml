@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Schedule I Launcher</string>
+    <string name="play">PLAY</string>
+    <string name="stop">STOP</string>
+    <string name="import_game">Import game</string>
+    <string name="import_runtime">Runtime</string>
+    <string name="settings">Settings</string>
+    <string name="logs">Logs</string>
+    <string name="language_button">Language: English · فارسی</string>
+    <string name="internal_build">Internal test build · BYOG · not for distribution</string>
+
+    <string name="st_game_ok">Game: Steam build found ✓</string>
+    <string name="st_game_blocked">Game: remove non-Steam files: %1$s</string>
+    <string name="st_game_missing">Game: not imported (%1$d files missing)</string>
+    <string name="st_runtime">Runtime: %1$s</string>
+    <string name="st_runtime_none">not installed</string>
+    <string name="st_saves">Saves: %1$d item(s)</string>
+    <string name="st_game_lang">Game language: %1$s</string>
+    <string name="st_path">Folder: %1$s</string>
+    <string name="st_exit">Last run exited with code %1$d</string>
+    <string name="st_launch_failed">Launch failed: %1$s — see logs.</string>
+    <string name="st_importing">Importing %1$s\n%2$d / %3$d MB</string>
+    <string name="st_imported">Imported.</string>
+    <string name="st_imported_skipped">Imported. Skipped %1$d non-Steam file(s).</string>
+    <string name="st_import_failed">Import failed: %1$s</string>
+    <string name="st_unpacking">Unpacking runtime\n%1$s</string>
+    <string name="st_runtime_ok">Runtime installed.</string>
+    <string name="st_runtime_failed">Runtime install failed: %1$s</string>
+    <string name="st_need_storage">Storage access is needed for game/schedule_I (Game, Saves, logs).</string>
+
+    <string name="dlg_storage_title">Allow storage access</string>
+    <string name="dlg_storage_msg">The launcher keeps your game files, saves and logs in\n/storage/emulated/0/game/schedule_I</string>
+    <string name="allow">Allow</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+    <string name="close">Close</string>
+    <string name="save">Save</string>
+    <string name="dlg_import_title">Import Schedule I</string>
+    <string name="dlg_import_msg">Copy your Steam install folder (steamapps\\common\\Schedule I) to the phone, then pick it here.\n\nOnly files from the Steam depot are imported; third-party patches are skipped.</string>
+    <string name="pick_folder">Pick folder</string>
+    <string name="dlg_runtime_title">Runtime package</string>
+    <string name="dlg_runtime_msg">Put runtime.tar or runtime.tar.gz in\n%1$s\nthen tap Runtime again.</string>
+    <string name="no_logs">No logs yet.\n%1$s</string>
+
+    <string name="set_title">Settings</string>
+    <string name="set_res">Resolution: %1$s</string>
+    <string name="set_box64">Box64 preset: %1$s</string>
+    <string name="set_steam">Steam: %1$s</string>
+    <string name="set_hud">DXVK HUD: %1$s</string>
+    <string name="set_display">Display app: %1$s</string>
+    <string name="set_game_lang">Game language: %1$s</string>
+    <string name="on">on</string>
+    <string name="off">off</string>
+    <string name="steam_client">Steam client in prefix</string>
+    <string name="steam_direct">Direct launch</string>
+    <string name="preset_stability">Stability</string>
+    <string name="preset_balanced">Balanced</string>
+    <string name="preset_performance">Performance</string>
+    <string name="lang_title">Launcher language</string>
+    <string name="lang_system">System default</string>
+    <string name="game_lang_title">Game language</string>
+    <string name="game_lang_fa_missing">Persian game text needs the translation pack in\n%1$s\nThe game stays in English until it is added.</string>
+</resources>

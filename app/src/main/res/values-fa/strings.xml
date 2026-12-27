@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">لانچر Schedule I</string>
+    <string name="play">اجرا</string>
+    <string name="stop">توقف</string>
+    <string name="import_game">وارد کردن بازی</string>
+    <string name="import_runtime">رانتایم</string>
+    <string name="settings">تنظیمات</string>
+    <string name="logs">لاگ‌ها</string>
+    <string name="language_button">زبان: فارسی · English</string>
+    <string name="internal_build">نسخهٔ تست داخلی · با بازی خریداری‌شدهٔ خودتان · غیرقابل انتشار</string>
+
+    <string name="st_game_ok">بازی: نسخهٔ Steam پیدا شد ✓</string>
+    <string name="st_game_blocked">بازی: فایل‌های غیر Steam را حذف کنید: %1$s</string>
+    <string name="st_game_missing">بازی: وارد نشده (%1$d فایل کم است)</string>
+    <string name="st_runtime">رانتایم: %1$s</string>
+    <string name="st_runtime_none">نصب نشده</string>
+    <string name="st_saves">سیوها: %1$d مورد</string>
+    <string name="st_game_lang">زبان بازی: %1$s</string>
+    <string name="st_path">پوشه: %1$s</string>
+    <string name="st_exit">آخرین اجرا با کد %1$d بسته شد</string>
+    <string name="st_launch_failed">اجرا ناموفق بود: %1$s — لاگ‌ها را ببینید.</string>
+    <string name="st_importing">در حال انتقال %1$s\n%2$d از %3$d مگابایت</string>
+    <string name="st_imported">انتقال انجام شد.</string>
+    <string name="st_imported_skipped">انتقال انجام شد. %1$d فایل غیر Steam رد شد.</string>
+    <string name="st_import_failed">انتقال ناموفق: %1$s</string>
+    <string name="st_unpacking">در حال باز کردن رانتایم\n%1$s</string>
+    <string name="st_runtime_ok">رانتایم نصب شد.</string>
+    <string name="st_runtime_failed">نصب رانتایم ناموفق: %1$s</string>
+    <string name="st_need_storage">برای پوشهٔ game/schedule_I (بازی، سیوها، لاگ‌ها) دسترسی حافظه لازم است.</string>
+
+    <string name="dlg_storage_title">اجازهٔ دسترسی به حافظه</string>
+    <string name="dlg_storage_msg">لانچر فایل‌های بازی، سیوها و لاگ‌ها را در این مسیر نگه می‌دارد:\n/storage/emulated/0/game/schedule_I</string>
+    <string name="allow">اجازه</string>
+    <string name="ok">باشه</string>
+    <string name="cancel">انصراف</string>
+    <string name="close">بستن</string>
+    <string name="save">ذخیره</string>
+    <string name="dlg_import_title">وارد کردن Schedule I</string>
+    <string name="dlg_import_msg">پوشهٔ نصب Steam بازی (steamapps\\common\\Schedule I) را به گوشی منتقل کنید و اینجا انتخابش کنید.\n\nفقط فایل‌های اصلی Steam منتقل می‌شوند و پچ‌های جانبی رد می‌شوند.</string>
+    <string name="pick_folder">انتخاب پوشه</string>
+    <string name="dlg_runtime_title">بستهٔ رانتایم</string>
+    <string name="dlg_runtime_msg">فایل runtime.tar یا runtime.tar.gz را در این مسیر بگذارید:\n%1$s\nسپس دوباره «رانتایم» را بزنید.</string>
+    <string name="no_logs">هنوز لاگی نیست.\n%1$s</string>
+
+    <string name="set_title">تنظیمات</string>
+    <string name="set_res">رزولوشن: %1$s</string>
+    <string name="set_box64">پیش‌تنظیم Box64: %1$s</string>
+    <string name="set_steam">Steam: %1$s</string>
+    <string name="set_hud">نمایشگر DXVK: %1$s</string>
+    <string name="set_display">برنامهٔ نمایش: %1$s</string>
+    <string name="set_game_lang">زبان بازی: %1$s</string>
+    <string name="on">روشن</string>
+    <string name="off">خاموش</string>
+    <string name="steam_client">کلاینت Steam داخل پریفیکس</string>
+    <string name="steam_direct">اجرای مستقیم</string>
+    <string name="preset_stability">پایداری</string>
+    <string name="preset_balanced">متعادل</string>
+    <string name="preset_performance">کارایی</string>
+    <string name="lang_title">زبان لانچر</string>
+    <string name="lang_system">پیش‌فرض گوشی</string>
+    <string name="game_lang_title">زبان بازی</string>
+    <string name="game_lang_fa_missing">متن فارسی بازی به بستهٔ ترجمه در این مسیر نیاز دارد:\n%1$s\nتا اضافه نشود، بازی انگلیسی می‌ماند.</string>
+</resources>

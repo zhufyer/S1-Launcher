@@ -1,0 +1,14 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'ir.zhufan.s1launcher'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'ir.zhufan.s1launcher'
+        minSdk 29
+        targetSdk 34
+        versionCode 1
+        versionName '0.2.0-internal'
+        ndk { abiFilters 'arm64-v8a' }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_11; targetCompatibility JavaVersion.VERSION_11 }
+}
