@@ -48,21 +48,33 @@ public final class DriverManager {
                 String base = new File(e.getName()).getName();
                 File out;
                 if (base.endsWith(".so") || base.contains(".so.")) { out = new File(libDir, base); if (so == null || base.startsWith("libvulkan")) so = base; }
-                else if (base.endsWith(".json") && !base.equals("meta.json")) { out = new File(icdDir, "s1_" + base); icd = out.getName(); }
-                else continue;
+                else continue;   // ICD json is always generated with the real rootfs path below
                 try (OutputStream os = new FileOutputStream(out)) { int r; while ((r = zin.read(buf)) > 0) os.write(buf, 0, r); }
                 FileUtils.chmod(out, 0771);
             }
         }
         if (so == null) throw new IllegalStateException("driver package has no .so");
-        if (icd == null) {
-            icd = "s1_custom_icd.json";
-            FileUtils.writeString(new File(icdDir, icd),
-                "{\"file_format_version\":\"1.0.0\",\"ICD\":{\"library_path\":\"" + new File(libDir, so).getAbsolutePath() + "\",\"api_version\":\"1.3.0\"}}");
-        }
+        icd = "s1_custom_icd.json";
+        FileUtils.writeString(new File(icdDir, icd),
+            "{\"file_format_version\":\"1.0.1\",\"ICD\":{\"library_path\":\"" + new File(libDir, so).getAbsolutePath() + "\",\"api_version\":\"1.3.0\",\"library_arch\":\"64\"}}");
         S1Log.i("Custom driver installed: " + name + " (" + so + ")");
         return new File(icdDir, icd).getAbsolutePath();
     }
+
+    public static final String BUILTIN_PANVK = "PanVK-Mali-r11";
+
+    /** Copies the drivers shipped in the APK (assets/s1/*.zip) into game/schedule_I/drivers once. */
+    public static void installBundled(android.content.Context c) {
+        try {
+            S1Paths.drivers().mkdirs();
+            File dst = new File(S1Paths.drivers(), BUILTIN_PANVK + ".zip");
+            if (dst.isFile()) return;
+            try (InputStream in = c.getAssets().open("s1/" + BUILTIN_PANVK + ".zip")) { copyIn(in, dst.getName()); }
+            S1Log.i("Bundled driver ready: " + BUILTIN_PANVK);
+        } catch (Exception e) { S1Log.e("bundled driver", e); }
+    }
+
+    public static boolean isPanVK(String name) { return name != null && name.toLowerCase(Locale.ROOT).contains("panvk"); }
 
     public static void copyIn(InputStream in, String fileName) throws Exception {
         S1Paths.drivers().mkdirs();

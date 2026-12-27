@@ -28,12 +28,15 @@ public final class S1Settings {
     /** A custom driver that failed DXVK init is skipped (falls back to Auto) until the user picks it again. */
     public boolean driverBad(String d) { return d.startsWith("custom:") && p.getBoolean("bad:" + d, false); }
     public void markDriverBad(String d) { if (d.startsWith("custom:")) p.edit().putBoolean("bad:" + d, true).commit(); }
-    public void setDriver(String d)     { p.edit().putString("driver", d).remove("bad:" + d).commit(); }
+    /** Picking a driver clears its "incompatible" mark and restarts from the standard graphics level. */
+    public void setDriver(String d)     { p.edit().putString("driver", d).remove("bad:" + d).remove("compat").commit(); }
     /** 0 = standard (DXVK 2.4.1), 1 = compatibility (DXVK 1.10.3 + tighter GPU memory), 2 = safe (also 960x540). */
     public static final int MAX_COMPAT = 5;
     public int compat()           { return p.getInt("compat", 0); }
     public boolean compatAuto()   { return p.getBoolean("compat_auto", true); }
-    public boolean hud()          { return p.getBoolean("hud", false); }
+    /** 0 off, 1 FPS, 2 full (FPS, GPU, RAM, CPU). Old boolean "hud" maps to FPS. */
+    public int hudMode()          { return p.contains("hud_mode") ? p.getInt("hud_mode", 0) : (p.getBoolean("hud", false) ? 1 : 0); }
+    public boolean hud()          { return hudMode() > 0; }
     public boolean steamFirst()   { return p.getBoolean("steam_first", true); }
     public String fpsLimit()      { return p.getString("fps", "60"); }
     public String uiLang()        { return p.getString("ui_lang", ""); }

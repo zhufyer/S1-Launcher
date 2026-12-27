@@ -39,7 +39,7 @@ public final class S1Report {
             + "RAM: " + d.ramMb + " MB · big cores " + d.bigCores + "\n"
             + "Profile: " + d.profileName + "\n"
             + "Settings: res=" + s.resolution() + " driver=" + s.driver() + " (" + s.resolvedDriver() + ") box64=" + s.box64()
-            + " fps=" + s.fpsLimit() + " bigCores=" + s.bigCoresOnly() + " hud=" + s.hud() + " steamFirst=" + s.steamFirst()
+            + " fps=" + s.fpsLimit() + " bigCores=" + s.bigCoresOnly() + " hud=" + s.hudMode() + " steamFirst=" + s.steamFirst()
             + " gameLang=" + LangPack.active() + "\n";
     }
 

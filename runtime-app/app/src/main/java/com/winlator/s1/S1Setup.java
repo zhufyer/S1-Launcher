@@ -95,7 +95,8 @@ public final class S1Setup {
 
         EnvVars env = new EnvVars(Container.DEFAULT_ENV_VARS);
         env.put("WINEESYNC", "1");
-        env.put("DXVK_HUD", s.hud() ? "fps,frametimes,gpuload" : "0");
+        env.put("DXVK_HUD", "0");                       // our own HUD (works for every renderer)
+        ct.setHUDMode((byte) s.hudMode());
         if (!"0".equals(s.fpsLimit())) env.put("DXVK_FRAME_RATE", s.fpsLimit());
         env.put("DXVK_STATE_CACHE", "1");
         env.put("DXVK_LOG_LEVEL", "warn");

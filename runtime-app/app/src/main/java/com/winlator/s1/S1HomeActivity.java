@@ -73,6 +73,7 @@ public class S1HomeActivity extends AppCompatActivity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        DriverManager.installBundled(this);
         setContentView(R.layout.s1_home);
         settings = new S1Settings(this);
         dev = DeviceProfile.get(this);
@@ -183,6 +184,7 @@ public class S1HomeActivity extends AppCompatActivity {
         if (d.equals("auto")) return getString(R.string.s1_auto, dev.vulkanDriver.equals("turnip") ? "Turnip" : "Vortek");
         if (d.equals("vortek")) return getString(R.string.s1_driver_vortek);
         if (d.equals("turnip")) return getString(R.string.s1_driver_turnip);
+        if (d.equals("custom:" + DriverManager.BUILTIN_PANVK)) return "PanVK Mali r11";
         if (d.startsWith("custom:")) return getString(R.string.s1_driver_custom, d.substring(7));
         return d;
     }
@@ -334,7 +336,9 @@ public class S1HomeActivity extends AppCompatActivity {
         row(getString(R.string.s1_set_compat), compatNames[settings.compat()], v -> pick(getString(R.string.s1_set_compat), compatNames, settings.compat(),
             i -> settings.put("compat", i)));
         row(getString(R.string.s1_set_compat_auto), onOff(settings.compatAuto()), v -> { settings.put("compat_auto", !settings.compatAuto()); openSettings(); });
-        row(getString(R.string.s1_set_hud), onOff(settings.hud()), v -> { settings.put("hud", !settings.hud()); openSettings(); });
+        String[] hudNames = getResources().getStringArray(R.array.s1_hud_modes);
+        row(getString(R.string.s1_set_hud), hudNames[settings.hudMode()], v -> pick(getString(R.string.s1_set_hud), hudNames, settings.hudMode(),
+            i -> settings.put("hud_mode", i)));
 
         section(getString(R.string.s1_sec_steam));
         row(getString(R.string.s1_set_steam_first), onOff(settings.steamFirst()), v -> { settings.put("steam_first", !settings.steamFirst()); openSettings(); });
@@ -346,7 +350,7 @@ public class S1HomeActivity extends AppCompatActivity {
             dev.summary() + "\nSoC: " + dev.socModel + "\nGPU: " + dev.gpuName + "\nBig cores: " + dev.bigCores
                 + "\nDriver: " + dev.vulkanDriver + " · " + dev.screenSize + " · Box64 " + dev.box64Preset));
         row(getString(R.string.s1_set_reset), null, v -> {
-            for (String k : new String[]{"res", "box64", "driver", "fps", "hud", "big_cores", "steam_first", "compat", "compat_auto"}) getSharedPreferences("s1", MODE_PRIVATE).edit().remove(k).commit();
+            for (String k : new String[]{"res", "box64", "driver", "fps", "hud", "hud_mode", "big_cores", "steam_first", "compat", "compat_auto"}) getSharedPreferences("s1", MODE_PRIVATE).edit().remove(k).commit();
             S1Dialogs.message(this, getString(R.string.s1_settings), getString(R.string.s1_reset_done));
             openSettings();
         });
@@ -364,6 +368,7 @@ public class S1HomeActivity extends AppCompatActivity {
         List<String> ids = new ArrayList<>();
         List<String> names = new ArrayList<>();
         ids.add("auto"); ids.add("vortek"); ids.add("turnip");
+        DriverManager.installBundled(this);
         for (String d : DriverManager.list()) ids.add("custom:" + d);
         for (String id : ids) names.add(driverLabel(id));
         S1Dialogs.choose(this, getString(R.string.s1_set_driver), names.toArray(new String[0]),

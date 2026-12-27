@@ -789,8 +789,13 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
         }
         else if (graphicsDriver[0].equals(GraphicsDrivers.CUSTOM)) {
             try {
-                String icd = com.winlator.s1.DriverManager.install(graphicsDriverConfig[0].get("name", ""), rootDir);
+                String drvName = graphicsDriverConfig[0].get("name", "");
+                String icd = com.winlator.s1.DriverManager.install(drvName, rootDir);
                 envVars.put("VK_ICD_FILENAMES", icd);
+                if (com.winlator.s1.DriverManager.isPanVK(drvName)) {
+                    envVars.put("MESA_VK_WSI_DEBUG", "sw");   // CPU present path: works without DRI3 dma-buf import
+                    envVars.put("PANVK_DEBUG", "startup");
+                }
             }
             catch (Exception e) { com.winlator.s1.S1Log.e("Custom driver failed", e); }
         }

@@ -52,7 +52,7 @@
     <string name="s1_set_box64">CPU mode</string>
     <string name="s1_set_fps">FPS limit</string>
     <string name="s1_set_bigcores">Big cores only</string>
-    <string name="s1_set_hud">FPS counter</string>
+    <string name="s1_set_hud">Performance HUD</string>
     <string name="s1_set_steam_first">Start Steam before the game</string>
     <string name="s1_set_install_steam">Install Steam in container</string>
     <string name="s1_set_ui_lang">Launcher language</string>
@@ -102,4 +102,5 @@
     <string name="s1_menu_exit">Exit game</string>
     <string name="s1_menu_exit_q">Unsaved progress will be lost. Exit to the launcher?</string>
     <string name="s1_load_device_lost">The GPU stopped responding. Next start uses: %1$s</string>
+    <string-array name="s1_hud_modes"><item>Off</item><item>FPS</item><item>Full (FPS, GPU, RAM, CPU)</item></string-array>
 </resources>
