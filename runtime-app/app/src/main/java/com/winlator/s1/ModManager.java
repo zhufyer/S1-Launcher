@@ -24,7 +24,19 @@ public final class ModManager {
     private static File backup(String mod) { return new File(dir(), "backup/" + mod); }
     private static File marker(String mod) { return new File(backup(mod), ".active"); }
 
-    public static boolean available(String mod) { return zip(mod).isFile(); }
+    /** One zip (mod.zip) or numbered parts mod-1.zip .. mod-N.zip, all present. */
+    public static List<File> parts(String mod) {
+        List<File> out = new ArrayList<>();
+        if (zip(mod).isFile()) { out.add(zip(mod)); return out; }
+        for (int i = 1; i <= PARTS; i++) {
+            File f = new File(dir(), mod + "-" + i + ".zip");
+            if (!f.isFile()) return new ArrayList<>();
+            out.add(f);
+        }
+        return out;
+    }
+    public static final int PARTS = 4;
+    public static boolean available(String mod) { return !parts(mod).isEmpty(); }
     public static boolean active(String mod)    { return marker(mod).isFile(); }
 
     public static void enable(String mod) throws Exception {
@@ -32,7 +44,7 @@ public final class ModManager {
         File game = S1Paths.game(), bak = backup(mod);
         bak.mkdirs();
         List<String> done = new ArrayList<>();
-        try (ZipFile z = new ZipFile(zip(mod))) {
+        try { for (File part : parts(mod)) try (ZipFile z = new ZipFile(part)) {
             java.util.Enumeration<? extends ZipEntry> en = z.entries();
             byte[] buf = new byte[1 << 20];
             while (en.hasMoreElements()) {
@@ -47,7 +59,7 @@ public final class ModManager {
                 if (!tmp.renameTo(target)) throw new IllegalStateException("cannot write " + e.getName());
                 done.add(e.getName());
             }
-        } catch (Exception ex) {
+        } } catch (Exception ex) {
             restore(mod);   // never leave the game half-modded
             throw ex;
         }
