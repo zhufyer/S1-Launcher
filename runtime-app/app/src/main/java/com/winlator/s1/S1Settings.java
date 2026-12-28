@@ -4,7 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 public final class S1Settings {
-    public static final String[] RESOLUTIONS = {"960x540", "1280x720", "1600x900", "1920x1080"};
+    public static final String[] RESOLUTIONS = {"480x270", "640x360", "800x450", "960x540", "1280x720", "1600x900", "1920x1080"};
     public static final String[] BOX64 = {"STABILITY", "CONSERVATIVE", "INTERMEDIATE", "PERFORMANCE"};
     public static final String[] UI_LANGS = {"", "en", "fa"};
     public static final String[] GAME_LANGS = {"en", "fa"};
@@ -44,7 +44,7 @@ public final class S1Settings {
     /** One tap "recommended for this phone": balanced CPU, big cores, 30 FPS cap, standard DXVK; Mali gets PanVK. */
     public void applyRecommended() {
         android.content.SharedPreferences.Editor e = p.edit()
-            .putString("res", "1280x720").putString("box64", "INTERMEDIATE").putBoolean("big_cores", true)
+            .putString("res", dev.screenSize).putString("box64", "INTERMEDIATE").putBoolean("big_cores", true)
             .putString("fps", "30").remove("compat").putBoolean("compat_auto", true);
         if ("vortek".equals(dev.vulkanDriver)) e.putString("driver", "custom:" + DriverManager.BUILTIN_PANVK).remove("bad:custom:" + DriverManager.BUILTIN_PANVK);
         e.commit();

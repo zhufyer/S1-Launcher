@@ -52,11 +52,11 @@ public final class DeviceProfile {
         boolean x6pro = socModel != null && socModel.toUpperCase(Locale.ROOT).contains("MT6897");
         if (x6pro) {
             profileName = "POCO X6 Pro · Dimensity 8300 · Mali-G615";
-            screenSize = "1280x720";
+            screenSize = "640x360";   // measured: 960x540 ~4 FPS, 1280x720 ~0.5-1 FPS (GPU-bound on PanVK)
             box64Preset = "INTERMEDIATE";
         } else if (vendor == Vendor.MEDIATEK) {
             profileName = "MediaTek Dimensity · " + (gpu == Gpu.MALI ? "Mali/Immortalis" : gpuName);
-            screenSize = ramMb >= 11000 ? "1280x720" : "960x540";
+            screenSize = gpu == Gpu.MALI ? "640x360" : ramMb >= 11000 ? "1280x720" : "960x540";
             box64Preset = "INTERMEDIATE";
         } else if (gpu == Gpu.ADRENO) {
             profileName = "Snapdragon · " + gpuName;
