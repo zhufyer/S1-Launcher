@@ -112,4 +112,6 @@
     <string name="s1_mod_off">خاموش</string>
     <string name="s1_mod_working">در حال اعمال ماد…</string>
     <string name="s1_mod_failed">ماد اعمال نشد: %1$s</string>
+    <string name="s1_mod_missing">پیدا نشد</string>
+    <string name="s1_mod_howto">چهار فایل S1-LowMemoryTextures-1.zip تا 4 را (یا پوشهٔ Schedule I_Data که از آن‌ها استخراج شده) در این پوشه بگذارید:\n/storage/emulated/0/game/schedule_I/mods/\nبعد دوباره این گزینه را باز کنید.</string>
 </resources>

@@ -181,7 +181,14 @@ public class XServer {
         }
     }
 
-    public void injectPointerButtonPress(Pointer.Button buttonCode) { inputExecutor.execute(() -> injectPointerButtonPressNow(buttonCode)); }
+    // What the UI has asked for, updated at once (the real pointer state updates on the input thread).
+    private final boolean[] logicalButtons = new boolean[32];
+    public boolean isLogicalButtonPressed(Pointer.Button b) { synchronized (logicalButtons) { return logicalButtons[b.code() & 31]; } }
+
+    public void injectPointerButtonPress(Pointer.Button buttonCode) {
+        synchronized (logicalButtons) { logicalButtons[buttonCode.code() & 31] = true; }
+        inputExecutor.execute(() -> injectPointerButtonPressNow(buttonCode));
+    }
 
     private void injectPointerButtonPressNow(Pointer.Button buttonCode) {
         try (XLock lock = lock(Lockable.WINDOW_MANAGER, Lockable.INPUT_DEVICE)) {
@@ -192,7 +199,10 @@ public class XServer {
         }
     }
 
-    public void injectPointerButtonRelease(Pointer.Button buttonCode) { inputExecutor.execute(() -> injectPointerButtonReleaseNow(buttonCode)); }
+    public void injectPointerButtonRelease(Pointer.Button buttonCode) {
+        synchronized (logicalButtons) { logicalButtons[buttonCode.code() & 31] = false; }
+        inputExecutor.execute(() -> injectPointerButtonReleaseNow(buttonCode));
+    }
 
     private void injectPointerButtonReleaseNow(Pointer.Button buttonCode) {
         try (XLock lock = lock(Lockable.WINDOW_MANAGER, Lockable.INPUT_DEVICE)) {

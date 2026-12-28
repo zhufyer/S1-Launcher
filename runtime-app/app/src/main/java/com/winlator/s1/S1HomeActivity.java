@@ -344,9 +344,11 @@ public class S1HomeActivity extends AppCompatActivity {
         row(getString(R.string.s1_set_recommended), getString(R.string.s1_set_recommended_sub), v -> {
             settings.applyRecommended(); DriverManager.installBundled(this);
             android.widget.Toast.makeText(this, R.string.s1_set_recommended_done, android.widget.Toast.LENGTH_SHORT).show(); openSettings(); });
-        if (ModManager.available(ModManager.TEXTURE_MOD) || ModManager.active(ModManager.TEXTURE_MOD)) {
+        {
             boolean on = ModManager.active(ModManager.TEXTURE_MOD);
-            row(getString(R.string.s1_mod_textures), getString(on ? R.string.s1_mod_on : R.string.s1_mod_off), v -> {
+            boolean have = on || ModManager.available(ModManager.TEXTURE_MOD);
+            row(getString(R.string.s1_mod_textures), getString(on ? R.string.s1_mod_on : have ? R.string.s1_mod_off : R.string.s1_mod_missing), v -> {
+                if (!have) { new android.app.AlertDialog.Builder(this).setTitle(R.string.s1_mod_textures).setMessage(R.string.s1_mod_howto).setPositiveButton(android.R.string.ok, null).show(); return; }
                 android.widget.Toast.makeText(this, R.string.s1_mod_working, android.widget.Toast.LENGTH_SHORT).show();
                 new Thread(() -> {
                     String err = null;

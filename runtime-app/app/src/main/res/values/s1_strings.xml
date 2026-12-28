@@ -112,4 +112,6 @@
     <string name="s1_mod_off">Off</string>
     <string name="s1_mod_working">Applying mod…</string>
     <string name="s1_mod_failed">Mod failed: %1$s</string>
+    <string name="s1_mod_missing">Not found</string>
+    <string name="s1_mod_howto">Put the 4 files S1-LowMemoryTextures-1.zip to -4.zip (unzipped is fine too: the Schedule I_Data folder from them) in:\n/storage/emulated/0/game/schedule_I/mods/\nThen open this setting again.</string>
 </resources>
